@@ -1,0 +1,45 @@
+const fs = require('fs');
+const path = require('path');
+const mysql = require('mysql2/promise');
+const env = require('../src/config/env');
+const { pool } = require('../src/config/database');
+
+async function ensureColumn(tableName, columnName, alterSql) {
+  const [rows] = await pool.query(
+    `SELECT COUNT(*) AS count
+     FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND COLUMN_NAME = ?`,
+    [env.db.database, tableName, columnName]
+  );
+
+  if (!Number(rows[0].count)) {
+    await pool.query(alterSql);
+  }
+}
+
+async function run() {
+  const sqlPath = path.join(__dirname, '..', 'database', 'migrations', '001_init.sql');
+  const sql = fs.readFileSync(sqlPath, 'utf8');
+  try {
+    const bootstrapConnection = await mysql.createConnection({
+      host: env.db.host,
+      port: env.db.port,
+      user: env.db.user,
+      password: env.db.password,
+      multipleStatements: true
+    });
+
+    await bootstrapConnection.query(`CREATE DATABASE IF NOT EXISTS \`${env.db.database}\``);
+    await bootstrapConnection.end();
+
+    await pool.query(sql);
+    await ensureColumn('api_tokens', 'scope', "ALTER TABLE api_tokens ADD COLUMN scope VARCHAR(255) NOT NULL DEFAULT 'featured:read'");
+    console.log('Migration completed');
+    process.exit(0);
+  } catch (error) {
+    console.error('Migration failed:', error.message);
+    process.exit(1);
+  }
+}
+
+run();
