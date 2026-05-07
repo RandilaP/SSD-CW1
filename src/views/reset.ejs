@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alumni Connect | Reset Password</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-card" id="forgotCard">
+      <div class="auth-header">
+        <h1>Forgot Password</h1>
+        <p>Enter your email to receive a reset link</p>
+      </div>
+      <div id="forgotAlert" class="alert"></div>
+      <form id="forgotForm">
+        <div class="form-group">
+          <label class="form-label" for="forgotEmail">University Email</label>
+          <input type="email" id="forgotEmail" class="form-control" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Send Reset Link</button>
+      </form>
+      <div style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem;">
+        <a href="/login" style="color: var(--text-secondary);">Back to Login</a>
+      </div>
+    </div>
+
+    <div class="auth-card" id="resetCard" style="display: none;">
+      <div class="auth-header">
+        <h1>Reset Password</h1>
+        <p>Enter your new password</p>
+      </div>
+      <div id="resetAlert" class="alert"></div>
+      <form id="resetForm">
+        <div class="form-group">
+          <label class="form-label" for="newPassword">New Password</label>
+          <input type="password" id="newPassword" class="form-control" placeholder="10+ chars, uppercase, number, symbol" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Reset Password</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const token = urlParams.get('token');
+
+      const forgotCard = document.getElementById('forgotCard');
+      const resetCard = document.getElementById('resetCard');
+      
+      if (token) {
+        forgotCard.style.display = 'none';
+        resetCard.style.display = 'block';
+      }
+
+      document.getElementById('forgotForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const alert = document.getElementById('forgotAlert');
+        const email = document.getElementById('forgotEmail').value;
+        try {
+          const res = await api.request('/auth/forgot-password', {
+            method: 'POST',
+            body: JSON.stringify({ email })
+          });
+          alert.textContent = 'If the email exists, a reset link has been sent to your inbox.';
+          alert.className = 'alert alert-success';
+          alert.style.display = 'block';
+          // In a real app we wouldn't show the token, but for coursework demonstration:
+          if (res.data && res.data.resetToken) {
+             const resetLink = res.data.resetUrl + '?token=' + res.data.resetToken;
+             alert.innerHTML += '<br><br><small><strong>For Demonstration:</strong> <a href="/reset?token=' + res.data.resetToken + '">Click here to reset</a></small>';
+          }
+        } catch (err) {
+          alert.textContent = err.message;
+          alert.className = 'alert alert-error';
+          alert.style.display = 'block';
+        }
+      });
+
+      document.getElementById('resetForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const alert = document.getElementById('resetAlert');
+        const newPassword = document.getElementById('newPassword').value;
+        try {
+          await api.request('/auth/reset-password', {
+            method: 'POST',
+            body: JSON.stringify({ token, newPassword })
+          });
+          resetCard.innerHTML = '<div style="text-align: center; padding: 2rem;"><div style="color: var(--success-color); font-size: 3rem; margin-bottom: 1rem;">✓</div><h2>Password Reset Successful</h2><p style="margin-bottom: 2rem;">You can now login with your new password.</p><a href="/login" class="btn btn-primary">Go to Login</a></div>';
+        } catch (err) {
+          alert.textContent = err.message;
+          alert.className = 'alert alert-error';
+          alert.style.display = 'block';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

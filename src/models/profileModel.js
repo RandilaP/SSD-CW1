@@ -10,13 +10,14 @@ async function upsertProfile(userId, payload) {
   if (!current) {
     const result = await query(
       `INSERT INTO alumni_profiles
-        (user_id, first_name, last_name, biography, linkedin_url, profile_image_url)
-       VALUES (?, ?, ?, ?, ?, ?)`,
+        (user_id, first_name, last_name, biography, location, linkedin_url, profile_image_url)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
       [
         userId,
         payload.firstName || '',
         payload.lastName || '',
         payload.biography || null,
+        payload.location || null,
         payload.linkedinUrl || null,
         payload.profileImageUrl || null
       ]
@@ -33,12 +34,13 @@ async function upsertProfile(userId, payload) {
 
   await query(
     `UPDATE alumni_profiles
-     SET first_name = ?, last_name = ?, biography = ?, linkedin_url = ?, profile_image_url = ?, updated_at = NOW()
+     SET first_name = ?, last_name = ?, biography = ?, location = ?, linkedin_url = ?, profile_image_url = ?, updated_at = NOW()
      WHERE user_id = ?`,
     [
       pickValue('firstName', 'first_name'),
       pickValue('lastName', 'last_name'),
       pickValue('biography', 'biography'),
+      pickValue('location', 'location'),
       pickValue('linkedinUrl', 'linkedin_url'),
       pickValue('profileImageUrl', 'profile_image_url'),
       userId

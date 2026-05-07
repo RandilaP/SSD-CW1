@@ -13,6 +13,10 @@ router.get('/register', (req, res) => {
   res.render('register');
 });
 
+router.get('/reset', (req, res) => {
+  res.render('reset');
+});
+
 router.get('/profile', (req, res) => {
   res.render('profile');
 });

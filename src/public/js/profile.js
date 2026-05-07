@@ -71,6 +71,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         appearanceCount.textContent = profile.appearance_count || 0;
         document.getElementById('bio').value = profile.biography || '';
+        document.getElementById('location').value = profile.location || '';
         document.getElementById('linkedinUrl').value = profile.linkedin_url || '';
         document.getElementById('firstName').value = profile.first_name || '';
         document.getElementById('lastName').value = profile.last_name || '';
@@ -222,7 +223,8 @@ document.addEventListener('DOMContentLoaded', () => {
           firstName: document.getElementById('firstName').value,
           lastName: document.getElementById('lastName').value,
           biography: document.getElementById('bio').value,
-          linkedinUrl: document.getElementById('linkedinUrl').value
+          location: document.getElementById('location').value,
+          linkedin_url: document.getElementById('linkedinUrl').value
         })
       });
       showAlert('Profile saved');
