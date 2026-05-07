@@ -36,6 +36,17 @@
  *     description: Administrative tools for system management, API client control, and manual jobs.
  *
  * # ==========================================
+ * # GENERAL
+ * # ==========================================
+ *
+ * /api/health:
+ *   get:
+ *     summary: API health check
+ *     responses:
+ *       200:
+ *         description: Healthy
+ *
+ * # ==========================================
  * # AUTH SECTION
  * # ==========================================
  *
@@ -43,7 +54,6 @@
  *   post:
  *     tags: [Auth]
  *     summary: Register a new alumnus
- *     description: Creates a new alumnus account. Requires a university email address.
  *     requestBody:
  *       required: true
  *       content:
@@ -52,38 +62,27 @@
  *             type: object
  *             required: [email, password]
  *             properties:
- *               email:
- *                 type: string
- *                 format: email
- *               password:
- *                 type: string
- *                 minLength: 10
+ *               email: { type: string, format: email }
+ *               password: { type: string, minLength: 10 }
  *     responses:
- *       201:
- *         description: Account created successfully
- *       400:
- *         description: Validation error or account already exists
+ *       201: { description: Registered }
  *
  * /api/auth/verify-email:
  *   get:
  *     tags: [Auth]
  *     summary: Verify email address
- *     description: Verifies the user's email using the token sent via email.
  *     parameters:
  *       - in: query
  *         name: token
  *         required: true
- *         schema:
- *           type: string
+ *         schema: { type: string }
  *     responses:
- *       200:
- *         description: Email verified successfully
+ *       200: { description: Verified }
  *
  * /api/auth/login:
  *   post:
  *     tags: [Auth]
  *     summary: User login
- *     description: Authenticates user and returns a Bearer token.
  *     requestBody:
  *       required: true
  *       content:
@@ -92,29 +91,23 @@
  *             type: object
  *             required: [email, password]
  *             properties:
- *               email:
- *                 type: string
- *               password:
- *                 type: string
+ *               email: { type: string }
+ *               password: { type: string }
  *     responses:
- *       200:
- *         description: Login successful
+ *       200: { description: Login successful }
  *
  * /api/auth/logout:
  *   post:
  *     tags: [Auth]
  *     summary: User logout
- *     security:
- *       - bearerAuth: []
+ *     security: [{ bearerAuth: [] }]
  *     responses:
- *       200:
- *         description: Session revoked
+ *       200: { description: Logged out }
  *
  * /api/auth/forgot-password:
  *   post:
  *     tags: [Auth]
- *     summary: Forgot password
- *     description: Sends a password reset link to the user's email.
+ *     summary: Start password reset
  *     requestBody:
  *       required: true
  *       content:
@@ -122,18 +115,14 @@
  *           schema:
  *             type: object
  *             required: [email]
- *             properties:
- *               email:
- *                 type: string
+ *             properties: { email: { type: string } }
  *     responses:
- *       200:
- *         description: Reset email sent
+ *       200: { description: Reset email sent }
  *
  * /api/auth/reset-password:
  *   post:
  *     tags: [Auth]
- *     summary: Reset password
- *     description: Resets password using the reset token.
+ *     summary: Complete password reset
  *     requestBody:
  *       required: true
  *       content:
@@ -142,14 +131,10 @@
  *             type: object
  *             required: [token, newPassword]
  *             properties:
- *               token:
- *                 type: string
- *               newPassword:
- *                 type: string
- *                 minLength: 10
+ *               token: { type: string }
+ *               newPassword: { type: string, minLength: 10 }
  *     responses:
- *       200:
- *         description: Password updated
+ *       200: { description: Password updated }
  *
  * # ==========================================
  * # PROFILE SECTION
@@ -159,16 +144,13 @@
  *   get:
  *     tags: [Profile]
  *     summary: Get my profile
- *     security:
- *       - bearerAuth: []
+ *     security: [{ bearerAuth: [] }]
  *     responses:
- *       200:
- *         description: Profile data
+ *       200: { description: Profile data }
  *   put:
  *     tags: [Profile]
  *     summary: Update profile
- *     security:
- *       - bearerAuth: []
+ *     security: [{ bearerAuth: [] }]
  *     requestBody:
  *       required: true
  *       content:
@@ -180,35 +162,35 @@
  *               lastName: { type: string }
  *               biography: { type: string }
  *               location: { type: string }
- *               linkedinUrl: { type: string, format: uri }
+ *               linkedinUrl: { type: string }
  *     responses:
- *       200:
- *         description: Profile updated
+ *       200: { description: Profile updated }
  *
  * /api/profile/me/image:
  *   post:
  *     tags: [Profile]
  *     summary: Upload profile photo
- *     security:
- *       - bearerAuth: []
+ *     security: [{ bearerAuth: [] }]
  *     requestBody:
- *       required: true
  *       content:
  *         multipart/form-data:
  *           schema:
  *             type: object
- *             properties:
- *               image: { type: string, format: binary }
+ *             properties: { image: { type: string, format: binary } }
  *     responses:
- *       200:
- *         description: Photo uploaded
+ *       200: { description: Photo uploaded }
+ *   delete:
+ *     tags: [Profile]
+ *     summary: Delete profile photo
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       200: { description: Photo deleted }
  *
  * /api/profile/me/degrees:
  *   post:
  *     tags: [Profile]
  *     summary: Add degree
- *     security:
- *       - bearerAuth: []
+ *     security: [{ bearerAuth: [] }]
  *     requestBody:
  *       required: true
  *       content:
@@ -221,15 +203,73 @@
  *               source_url: { type: string }
  *               completion_date: { type: string, format: date }
  *     responses:
- *       201:
- *         description: Degree added
+ *       201: { description: Degree added }
+ *
+ * /api/profile/me/certifications:
+ *   post:
+ *     tags: [Profile]
+ *     summary: Add certification
+ *     security: [{ bearerAuth: [] }]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [title, source_url, completion_date]
+ *             properties:
+ *               title: { type: string }
+ *               skills: { type: string }
+ *               source_url: { type: string }
+ *               completion_date: { type: string, format: date }
+ *     responses:
+ *       201: { description: Certification added }
+ *
+ * /api/profile/me/licences:
+ *   post:
+ *     tags: [Profile]
+ *     summary: Add licence
+ *     security: [{ bearerAuth: [] }]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [title, source_url, completion_date]
+ *             properties:
+ *               title: { type: string }
+ *               skills: { type: string }
+ *               source_url: { type: string }
+ *               completion_date: { type: string, format: date }
+ *     responses:
+ *       201: { description: Licence added }
+ *
+ * /api/profile/me/short-courses:
+ *   post:
+ *     tags: [Profile]
+ *     summary: Add short course
+ *     security: [{ bearerAuth: [] }]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [title, source_url, completion_date]
+ *             properties:
+ *               title: { type: string }
+ *               skills: { type: string }
+ *               source_url: { type: string }
+ *               completion_date: { type: string, format: date }
+ *     responses:
+ *       201: { description: Course added }
  *
  * /api/profile/me/employment:
  *   post:
  *     tags: [Profile]
  *     summary: Add employment
- *     security:
- *       - bearerAuth: []
+ *     security: [{ bearerAuth: [] }]
  *     requestBody:
  *       required: true
  *       content:
@@ -244,30 +284,44 @@
  *               start_date: { type: string, format: date }
  *               end_date: { type: string, format: date }
  *     responses:
- *       201:
- *         description: Employment record added
+ *       201: { description: Employment added }
  *
  * /api/profile/me/{section}/{itemId}:
- *   delete:
+ *   put:
  *     tags: [Profile]
- *     summary: Delete profile item
- *     description: Delete a specific degree, certification, etc.
- *     security:
- *       - bearerAuth: []
+ *     summary: Edit profile item
+ *     security: [{ bearerAuth: [] }]
  *     parameters:
  *       - in: path
  *         name: section
  *         required: true
- *         schema:
- *           type: string
- *           enum: [degrees, certifications, licences, short-courses, employment]
+ *         schema: { type: string, enum: [degrees, certifications, licences, short-courses, employment] }
+ *       - in: path
+ *         name: itemId
+ *         required: true
+ *         schema: { type: integer }
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema: { type: object }
+ *     responses:
+ *       200: { description: Updated }
+ *   delete:
+ *     tags: [Profile]
+ *     summary: Delete profile item
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - in: path
+ *         name: section
+ *         required: true
+ *         schema: { type: string, enum: [degrees, certifications, licences, short-courses, employment] }
  *       - in: path
  *         name: itemId
  *         required: true
  *         schema: { type: integer }
  *     responses:
- *       200:
- *         description: Item deleted
+ *       200: { description: Deleted }
  *
  * # ==========================================
  * # BIDDING SECTION
@@ -277,9 +331,7 @@
  *   post:
  *     tags: [Bidding]
  *     summary: Place a bid
- *     description: Place a blind bid for the next featured alumni slot.
- *     security:
- *       - bearerAuth: []
+ *     security: [{ bearerAuth: [] }]
  *     requestBody:
  *       required: true
  *       content:
@@ -287,38 +339,52 @@
  *           schema:
  *             type: object
  *             required: [amount]
- *             properties:
- *               amount: { type: number, format: float }
+ *             properties: { amount: { type: number } }
  *     responses:
- *       201:
- *         description: Bid placed
+ *       201: { description: Placed }
+ *
+ * /api/bids/monthly-info:
+ *   get:
+ *     tags: [Bidding]
+ *     summary: Get monthly limits
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       200: { description: Monthly info }
  *
  * /api/bids/active-bid:
  *   get:
  *     tags: [Bidding]
  *     summary: Get my active bid
- *     security:
- *       - bearerAuth: []
+ *     security: [{ bearerAuth: [] }]
  *     responses:
- *       200:
- *         description: Active bid info
+ *       200: { description: Active bid status }
  *
  * /api/bids/history:
  *   get:
  *     tags: [Bidding]
- *     summary: Get my bidding history
- *     security:
- *       - bearerAuth: []
+ *     summary: Get my bid history
+ *     security: [{ bearerAuth: [] }]
  *     responses:
- *       200:
- *         description: List of past bids
+ *       200: { description: History list }
+ *
+ * /api/bids/{id}:
+ *   delete:
+ *     tags: [Bidding]
+ *     summary: Cancel a bid
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: integer }
+ *     responses:
+ *       200: { description: Cancelled }
  *
  * /api/bids/{id}/increase:
  *   put:
  *     tags: [Bidding]
  *     summary: Increase bid amount
- *     security:
- *       - bearerAuth: []
+ *     security: [{ bearerAuth: [] }]
  *     parameters:
  *       - in: path
  *         name: id
@@ -328,14 +394,22 @@
  *       required: true
  *       content:
  *         application/json:
- *           schema:
- *             type: object
- *             required: [amount]
- *             properties:
- *               amount: { type: number, format: float }
+ *           schema: { type: object, required: [amount], properties: { amount: { type: number } } }
  *     responses:
- *       200:
- *         description: Bid increased
+ *       200: { description: Increased }
+ *
+ * /api/bids/{id}/status:
+ *   get:
+ *     tags: [Bidding]
+ *     summary: Get blind bid status
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: integer }
+ *     responses:
+ *       200: { description: Status info }
  *
  * # ==========================================
  * # ANALYTICS SECTION
@@ -344,10 +418,8 @@
  * /api/analytics/dashboard:
  *   get:
  *     tags: [Analytics]
- *     summary: Get university dashboard stats
- *     description: Returns all charts and summary stats for the admin dashboard.
- *     security:
- *       - bearerAuth: []
+ *     summary: University Dashboard stats
+ *     security: [{ bearerAuth: [] }]
  *     parameters:
  *       - in: query
  *         name: programme
@@ -356,16 +428,13 @@
  *         name: year
  *         schema: { type: integer }
  *     responses:
- *       200:
- *         description: Complete analytics package
+ *       200: { description: Dashboard data }
  *
  * /api/analytics/alumni:
  *   get:
  *     tags: [Analytics]
- *     summary: List alumni with filters
- *     description: Returns a filterable list of alumni for the directory.
- *     security:
- *       - bearerAuth: []
+ *     summary: Filterable Alumni Directory
+ *     security: [{ bearerAuth: [] }]
  *     parameters:
  *       - in: query
  *         name: programme
@@ -377,95 +446,139 @@
  *         name: industry
  *         schema: { type: string }
  *     responses:
- *       200:
- *         description: Alumni list
+ *       200: { description: Alumni list }
  *
  * /api/analytics/featured-alumni:
  *   get:
  *     tags: [Analytics]
- *     summary: Get featured alumni for dashboard
- *     description: Returns today's winner or triggers a demo run.
- *     security:
- *       - bearerAuth: []
+ *     summary: Get featured alumnus (Admin view)
+ *     security: [{ bearerAuth: [] }]
  *     responses:
- *       200:
- *         description: Featured alumni details
+ *       200: { description: Featured data }
+ *
+ * /api/analytics/run-scheduler:
+ *   post:
+ *     tags: [Analytics]
+ *     summary: Manually run winner selection
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       200: { description: Scheduler triggered }
  *
  * # ==========================================
- * # FEATURED SECTION
+ * # FEATURED / PUBLIC
  * # ==========================================
  *
  * /api/featured/today:
  *   get:
  *     tags: [Featured]
- *     summary: Public featured alumni
- *     description: Endpoint for web and mobile platforms to show the Alumnus of the Day.
+ *     summary: Get featured alumnus of the day
  *     responses:
- *       200:
- *         description: Featured alumni data
+ *       200: { description: Profile data }
  *
  * /api/client/featured/today:
  *   get:
  *     tags: [Featured]
- *     summary: AR client featured alumni
- *     description: Authenticated endpoint for external AR clients.
- *     security:
- *       - apiClientToken: []
+ *     summary: AR Client featured alumnus
+ *     security: [{ apiClientToken: [] }]
  *     responses:
- *       200:
- *         description: Featured alumni data
+ *       200: { description: Profile data }
  *
  * # ==========================================
- * # ADMIN SECTION
+ * # ADMIN / SYSTEM
  * # ==========================================
  *
  * /api/clients:
  *   get:
  *     tags: [Admin]
  *     summary: List API clients
- *     security:
- *       - bearerAuth: []
+ *     security: [{ bearerAuth: [] }]
  *     responses:
- *       200:
- *         description: API client list
+ *       200: { description: Clients list }
  *   post:
  *     tags: [Admin]
- *     summary: Register new API client
- *     security:
- *       - bearerAuth: []
+ *     summary: Create API client
+ *     security: [{ bearerAuth: [] }]
  *     requestBody:
  *       required: true
  *       content:
  *         application/json:
- *           schema:
- *             type: object
- *             required: [name]
- *             properties: { name: { type: string } }
+ *           schema: { type: object, required: [name], properties: { name: { type: string } } }
  *     responses:
- *       201:
- *         description: Client created
+ *       201: { description: Client created }
  *
  * /api/clients/{id}/tokens:
  *   post:
  *     tags: [Admin]
- *     summary: Issue API token for client
- *     security:
- *       - bearerAuth: []
+ *     summary: Issue token for client
+ *     security: [{ bearerAuth: [] }]
  *     parameters:
  *       - in: path
  *         name: id
  *         required: true
  *         schema: { type: integer }
+ *     responses:
+ *       201: { description: Token issued }
+ *
+ * /api/clients/tokens/{tokenId}:
+ *   delete:
+ *     tags: [Admin]
+ *     summary: Revoke client token
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - in: path
+ *         name: tokenId
+ *         required: true
+ *         schema: { type: integer }
+ *     responses:
+ *       200: { description: Revoked }
+ *
+ * /api/admin/admins:
+ *   post:
+ *     tags: [Admin]
+ *     summary: Create admin account
+ *     security: [{ bearerAuth: [] }]
  *     requestBody:
- *       required: false
+ *       required: true
  *       content:
  *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               label: { type: string }
- *               scope: { type: string, default: "featured:read" }
+ *           schema: { type: object, required: [email, password], properties: { email: { type: string }, password: { type: string } } }
  *     responses:
- *       201:
- *         description: Token issued
+ *       201: { description: Admin created }
+ *
+ * /api/admin/stats/usage:
+ *   get:
+ *     tags: [Admin]
+ *     summary: API usage analytics
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       200: { description: Usage stats }
+ *
+ * /api/admin/stats/logins:
+ *   get:
+ *     tags: [Admin]
+ *     summary: Login trends
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       200: { description: Login stats }
+ *
+ * /api/admin/notifications:
+ *   get:
+ *     tags: [Admin]
+ *     summary: List notifications
+ *     security: [{ bearerAuth: [] }]
+ *     responses:
+ *       200: { description: List }
+ *
+ * /api/admin/notifications/{id}/status:
+ *   patch:
+ *     tags: [Admin]
+ *     summary: Update notification status
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: integer }
+ *     responses:
+ *       200: { description: Updated }
  */
