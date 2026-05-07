@@ -11,6 +11,7 @@ router.get('/dashboard', analyticsController.getDashboardData);
 router.get('/qualifications', analyticsController.getQualifications);
 router.get('/skills-gap', analyticsController.getSkillsGap);
 router.get('/employment', analyticsController.getEmployment);
+router.get('/alumni', analyticsController.getAlumniDirectory);
 router.get('/export/:type', analyticsController.getExportData);
 
 module.exports = router;

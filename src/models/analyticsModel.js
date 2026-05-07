@@ -174,6 +174,48 @@ async function getDashboardSummary() {
   };
 }
 
+async function getAlumniWithFilters(filters = {}) {
+  let sql = `
+    SELECT DISTINCT
+      ap.user_id,
+      ap.first_name,
+      ap.last_name,
+      ap.biography,
+      ap.linkedin_url,
+      ap.profile_image_url,
+      ap.appearance_count,
+      u.email,
+      d.title AS degree_programme,
+      YEAR(d.completion_date) AS graduation_year,
+      eh.industry
+    FROM alumni_profiles ap
+    JOIN users u ON ap.user_id = u.id
+    LEFT JOIN degrees d ON ap.user_id = d.user_id
+    LEFT JOIN employment_history eh ON ap.user_id = eh.user_id
+    WHERE 1=1
+  `;
+  const params = [];
+
+  if (filters.programme) {
+    sql += ' AND d.title = ?';
+    params.push(filters.programme);
+  }
+
+  if (filters.year) {
+    sql += ' AND YEAR(d.completion_date) = ?';
+    params.push(Number(filters.year));
+  }
+
+  if (filters.industry) {
+    sql += ' AND eh.industry = ?';
+    params.push(filters.industry);
+  }
+
+  sql += ' ORDER BY ap.last_name, ap.first_name';
+
+  return query(sql, params);
+}
+
 module.exports = {
   getQualificationDistribution,
   getRegistrationTrends,
@@ -184,5 +226,6 @@ module.exports = {
   getTopFeaturedAlumni,
   getMonthlyActiveUsers,
   getEmploymentTimeline,
-  getDashboardSummary
+  getDashboardSummary,
+  getAlumniWithFilters
 };

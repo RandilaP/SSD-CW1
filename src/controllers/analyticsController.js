@@ -134,10 +134,21 @@ async function getExportData(req, res, next) {
   }
 }
 
+async function getAlumniDirectory(req, res, next) {
+  try {
+    const { programme, year, industry } = req.query;
+    const alumni = await analyticsModel.getAlumniWithFilters({ programme, year, industry });
+    return ok(res, alumni);
+  } catch (error) {
+    return next(error);
+  }
+}
+
 module.exports = {
   getDashboardData,
   getQualifications,
   getSkillsGap,
   getEmployment,
-  getExportData
+  getExportData,
+  getAlumniDirectory
 };

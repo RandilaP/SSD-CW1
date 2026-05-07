@@ -25,4 +25,8 @@ router.get('/bidding', (req, res) => {
   res.render('bidding');
 });
 
+router.get('/alumni', (req, res) => {
+  res.render('alumni');
+});
+
 module.exports = router;

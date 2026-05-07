@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alumni Connect | Alumni Directory</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-brand">Alumni Connect — Admin</div>
+    <div class="nav-links">
+      <a href="/dashboard">Dashboard</a>
+      <a href="/alumni" class="active">Alumni Directory</a>
+      <button id="logoutBtn" class="btn btn-outline" style="padding: 0.4rem 1rem;">Logout</button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div id="dirAlert" class="alert"></div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+      <h1>Alumni Directory</h1>
+    </div>
+
+    <!-- Filters -->
+    <div style="background: var(--surface-color); padding: 1.5rem; border: 1px solid var(--surface-border); border-radius: var(--radius); margin-bottom: 2rem;">
+      <form id="filterForm" style="display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 1rem; align-items: end;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" for="filterProgramme">Programme</label>
+          <select id="filterProgramme" class="form-control">
+            <option value="">All Programmes</option>
+            <option value="BSc Computer Science">BSc Computer Science</option>
+            <option value="BSc Software Engineering">BSc Software Engineering</option>
+            <option value="BSc Information Technology">BSc Information Technology</option>
+            <option value="BSc Data Science">BSc Data Science</option>
+            <option value="BSc Cybersecurity">BSc Cybersecurity</option>
+            <option value="BA Business Administration">BA Business Administration</option>
+            <option value="BA Marketing">BA Marketing</option>
+            <option value="BEng Electrical Engineering">BEng Electrical Engineering</option>
+            <option value="BEng Mechanical Engineering">BEng Mechanical Engineering</option>
+            <option value="MSc Computer Science">MSc Computer Science</option>
+            <option value="MSc Data Science">MSc Data Science</option>
+            <option value="MSc Cybersecurity">MSc Cybersecurity</option>
+            <option value="MSc Software Engineering">MSc Software Engineering</option>
+            <option value="MBA">MBA</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" for="filterYear">Graduation Year</label>
+          <select id="filterYear" class="form-control">
+            <option value="">All Years</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" for="filterIndustry">Industry</label>
+          <select id="filterIndustry" class="form-control">
+            <option value="">All Industries</option>
+            <option value="Technology">Technology</option>
+            <option value="Finance & Banking">Finance & Banking</option>
+            <option value="Healthcare">Healthcare</option>
+            <option value="Education">Education</option>
+            <option value="Manufacturing">Manufacturing</option>
+            <option value="Retail & E-commerce">Retail & E-commerce</option>
+            <option value="Consulting">Consulting</option>
+            <option value="Telecommunications">Telecommunications</option>
+            <option value="Media & Entertainment">Media & Entertainment</option>
+            <option value="Government & Public Sector">Government & Public Sector</option>
+            <option value="Energy & Utilities">Energy & Utilities</option>
+            <option value="Construction & Real Estate">Construction & Real Estate</option>
+            <option value="Transportation & Logistics">Transportation & Logistics</option>
+            <option value="Nonprofit & NGO">Nonprofit & NGO</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+          <button type="submit" class="btn btn-primary">Filter</button>
+          <button type="button" id="resetFilters" class="btn btn-outline">Reset</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Alumni Table -->
+    <div style="background: var(--surface-color); border: 1px solid var(--surface-border); border-radius: var(--radius); overflow: hidden;">
+      <table style="width: 100%; border-collapse: collapse; text-align: left;">
+        <thead style="background: #f8f9fa; border-bottom: 2px solid var(--surface-border);">
+          <tr>
+            <th style="padding: 1rem;">Alumnus</th>
+            <th style="padding: 1rem;">Programme</th>
+            <th style="padding: 1rem;">Grad Year</th>
+            <th style="padding: 1rem;">Industry</th>
+            <th style="padding: 1rem;">Email</th>
+            <th style="padding: 1rem;">Appearances</th>
+          </tr>
+        </thead>
+        <tbody id="alumniTableBody">
+          <!-- Data will be loaded here -->
+        </tbody>
+      </table>
+    </div>
+    <div id="noResults" style="display: none; text-align: center; padding: 3rem; color: var(--text-secondary);">
+      <p>No alumni found matching those filters.</p>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/alumni.js"></script>
+</body>
+</html>
