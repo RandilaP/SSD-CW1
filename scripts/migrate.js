@@ -33,6 +33,14 @@ async function run() {
     await bootstrapConnection.end();
 
     await pool.query(sql);
+
+    // Run analytics migration
+    const analyticsPath = path.join(__dirname, '..', 'database', 'migrations', '002_analytics.sql');
+    if (fs.existsSync(analyticsPath)) {
+      const analyticsSql = fs.readFileSync(analyticsPath, 'utf8');
+      await pool.query(analyticsSql);
+    }
+
     await ensureColumn('api_tokens', 'scope', "ALTER TABLE api_tokens ADD COLUMN scope VARCHAR(255) NOT NULL DEFAULT 'featured:read'");
     console.log('Migration completed');
     process.exit(0);

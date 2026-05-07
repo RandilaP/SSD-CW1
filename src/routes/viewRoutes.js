@@ -17,4 +17,8 @@ router.get('/profile', (req, res) => {
   res.render('profile');
 });
 
+router.get('/dashboard', (req, res) => {
+  res.render('dashboard');
+});
+
 module.exports = router;

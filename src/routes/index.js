@@ -6,6 +6,7 @@ const featuredRoutes = require('./featuredRoutes');
 const clientRoutes = require('./clientRoutes');
 const adminRoutes = require('./adminRoutes');
 const clientAccessRoutes = require('./clientAccessRoutes');
+const analyticsRoutes = require('./analyticsRoutes');
 
 const router = express.Router();
 
@@ -20,5 +21,6 @@ router.use('/featured', featuredRoutes);
 router.use('/clients', clientRoutes);
 router.use('/admin', adminRoutes);
 router.use('/client', clientAccessRoutes);
+router.use('/analytics', analyticsRoutes);
 
 module.exports = router;

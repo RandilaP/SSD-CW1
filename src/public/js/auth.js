@@ -5,6 +5,20 @@ document.addEventListener('DOMContentLoaded', () => {
   const registerAlert = document.getElementById('registerAlert');
   const registerSuccess = document.getElementById('registerSuccess');
 
+  // Role hint toggling on register page
+  const roleSelect = document.getElementById('role');
+  const roleHint = document.getElementById('roleHint');
+  if (roleSelect && roleHint) {
+    roleSelect.addEventListener('change', () => {
+      if (roleSelect.value === 'admin') {
+        roleHint.textContent = 'University staff accounts access the analytics dashboard.';
+      } else {
+        roleHint.textContent = 'Alumni accounts access profile management and the AR app.';
+      }
+    });
+  }
+
+  // Login handler
   if (loginForm) {
     loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -21,7 +35,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (response.data && response.data.token) {
           api.setToken(response.data.token);
-          window.location.href = '/profile';
+          localStorage.setItem('userRole', response.data.role);
+
+          // Redirect based on role
+          if (response.data.role === 'admin') {
+            window.location.href = '/dashboard';
+          } else {
+            window.location.href = '/profile';
+          }
         }
       } catch (error) {
         loginAlert.textContent = error.message;
@@ -30,12 +51,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Register handler
   if (registerForm) {
     registerForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       registerAlert.style.display = 'none';
       registerSuccess.style.display = 'none';
 
+      const role = document.getElementById('role').value;
       const email = document.getElementById('email').value;
       const password = document.getElementById('password').value;
       const confirmPassword = document.getElementById('confirmPassword').value;
@@ -49,7 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
       try {
         const response = await api.request('/auth/register', {
           method: 'POST',
-          body: JSON.stringify({ email, password })
+          body: JSON.stringify({ email, password, role })
         });
 
         registerSuccess.innerHTML = `Registration successful!<br>Please verify your email using this link:<br><a href="${response.data.verifyUrl}" target="_blank">${response.data.verifyUrl}</a><br><br>You will be redirected to login shortly...`;

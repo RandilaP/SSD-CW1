@@ -8,8 +8,9 @@ function isUniversityEmail(email) {
   return email.toLowerCase().endsWith(`@${env.universityEmailDomain}`);
 }
 
-async function register({ email, password }) {
+async function register({ email, password, role }) {
   const normalizedEmail = sanitizeText(email).toLowerCase();
+  const validRole = (role === 'admin') ? 'admin' : 'alumnus';
 
   if (!isValidEmail(normalizedEmail)) {
     throw Object.assign(new Error('Email format is invalid'), { status: 400 });
@@ -32,7 +33,7 @@ async function register({ email, password }) {
   }
 
   const passwordHash = await hashPassword(password);
-  const userId = await userModel.createUser({ email: normalizedEmail, passwordHash, role: 'alumnus' });
+  const userId = await userModel.createUser({ email: normalizedEmail, passwordHash, role: validRole });
 
   const token = randomToken();
   const expiresAt = new Date(Date.now() + env.verificationTokenTtlHours * 60 * 60 * 1000);
@@ -46,6 +47,7 @@ async function register({ email, password }) {
 
   return {
     userId,
+    role: validRole,
     verificationToken: token,
     verifyUrl: `${env.appBaseUrl}/api/auth/verify-email?token=${token}`
   };
@@ -89,7 +91,7 @@ async function login({ email, password }) {
   const token = randomToken();
   const expiresAt = new Date(Date.now() + env.sessionTtlHours * 60 * 60 * 1000);
   await userModel.createSession(user.id, token, expiresAt);
-  return { token, expiresAt };
+  return { token, expiresAt, role: user.role };
 }
 
 async function forgotPassword({ email }) {

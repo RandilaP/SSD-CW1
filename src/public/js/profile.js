@@ -4,6 +4,13 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
+  // Admins should use the dashboard, not the profile page
+  const userRole = localStorage.getItem('userRole');
+  if (userRole === 'admin') {
+    window.location.href = '/dashboard';
+    return;
+  }
+
   const userEmail = document.getElementById('userEmail');
   const logoutBtn = document.getElementById('logoutBtn');
   const profileAlert = document.getElementById('profileAlert');
@@ -93,6 +100,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (error) {
       if (error.message.includes('No token provided') || error.message.includes('Invalid') || error.message.includes('Unauthorized') || error.message.includes('jwt expired')) {
         api.clearToken();
+        localStorage.removeItem('userRole');
         window.location.href = '/login';
       } else {
         showAlert(error.message, 'error');
@@ -174,6 +182,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   logoutBtn.addEventListener('click', () => {
     api.clearToken();
+    localStorage.removeItem('userRole');
     window.location.href = '/login';
   });
 
