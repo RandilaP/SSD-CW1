@@ -38,11 +38,26 @@ async function register({ email, password, role }) {
   const token = randomToken();
   const expiresAt = new Date(Date.now() + env.verificationTokenTtlHours * 60 * 60 * 1000);
   await userModel.saveEmailVerificationToken(userId, token, expiresAt);
+  const verifyUrl = `${env.appBaseUrl}/api/auth/verify-email?token=${token}`;
+  const htmlBody = `
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px;">
+      <h2 style="color: #0d6efd; text-align: center;">Welcome to Alumni Connect!</h2>
+      <p style="color: #333; font-size: 16px;">Thank you for registering. Please verify your email address to activate your account and gain access to the platform.</p>
+      <div style="text-align: center; margin: 30px 0;">
+        <a href="${verifyUrl}" style="background-color: #0d6efd; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">Verify My Email</a>
+      </div>
+      <p style="color: #666; font-size: 14px;">If the button above does not work, copy and paste the following link into your browser:</p>
+      <p style="word-break: break-all; color: #0d6efd; font-size: 14px;">${verifyUrl}</p>
+      <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+      <p style="color: #999; font-size: 12px; text-align: center;">If you did not create this account, you can safely ignore this email.</p>
+    </div>
+  `;
+
   await userModel.createEmailNotification({
     userId,
     emailType: 'VERIFY_EMAIL',
-    subject: 'Verify your email',
-    body: `Use this verification link: ${env.appBaseUrl}/api/auth/verify-email?token=${token}`
+    subject: 'Verify your email for Alumni Connect',
+    body: htmlBody
   });
 
   return {

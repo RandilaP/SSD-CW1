@@ -78,6 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <td style="padding: 1rem;">${a.graduation_year || 'N/A'}</td>
           <td style="padding: 1rem;">${a.industry || 'N/A'}</td>
           <td style="padding: 1rem;"><a href="mailto:${a.email}" style="color: var(--primary-color);">${a.email}</a></td>
+          <td style="padding: 1rem;">${a.login_count || 0}</td>
           <td style="padding: 1rem; text-align: center;">${a.appearance_count || 0}</td>
         </tr>
       `).join('');
@@ -100,6 +101,40 @@ document.addEventListener('DOMContentLoaded', () => {
     filterForm.reset();
     loadAlumni();
   });
+
+  const getFeaturedBtn = document.getElementById('getFeaturedBtn');
+  const featuredAlumniContainer = document.getElementById('featuredAlumniContainer');
+  if (getFeaturedBtn) {
+    getFeaturedBtn.addEventListener('click', async () => {
+      getFeaturedBtn.disabled = true;
+      getFeaturedBtn.textContent = 'Fetching...';
+      try {
+        const response = await api.request('/analytics/featured-alumni', { method: 'GET' });
+        if (response.data) {
+          const a = response.data;
+          featuredAlumniContainer.style.display = 'block';
+          featuredAlumniContainer.innerHTML = `
+            <div style="display: flex; gap: 1.5rem; align-items: center;">
+              <img src="${a.profile_image_url ? (a.profile_image_url.startsWith('http') ? a.profile_image_url : '/' + a.profile_image_url) : 'https://via.placeholder.com/80/0d6efd/ffffff?text=' + (a.first_name ? a.first_name[0] : '★')}" style="width: 80px; height: 80px; border-radius: 50%; border: 3px solid var(--primary-color); object-fit: cover;">
+              <div>
+                <div style="color: var(--primary-color); font-weight: bold; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.2rem;">★ Alumni of the Day</div>
+                <h3 style="margin: 0; font-size: 1.5rem;">${a.first_name || ''} ${a.last_name || ''}</h3>
+                <p style="margin: 0.2rem 0 0 0; color: var(--text-secondary); font-size: 0.9rem;">${a.biography || 'No biography available.'}</p>
+                ${a.winning_amount ? `<p style="margin: 0.5rem 0 0 0; font-size: 0.8rem; color: var(--success-color); font-weight: bold;">Winning Bid: $${a.winning_amount}</p>` : ''}
+              </div>
+            </div>
+          `;
+        } else {
+          showAlert(response.message || 'No featured alumni found', 'info');
+        }
+      } catch (error) {
+        showAlert(error.message, 'error');
+      } finally {
+        getFeaturedBtn.disabled = false;
+        getFeaturedBtn.textContent = 'Get Featured Alumni Today';
+      }
+    });
+  }
 
   // Init
   loadAlumni();

@@ -8,10 +8,20 @@ async function chooseDailyWinner() {
   }
 
   // SQL already enforces monthly-cap eligibility; the service only orchestrates outcomes.
-  const winnerRows = await bidModel.findEligibleWinnerForSlot(slot.id);
+  let winnerRows = await bidModel.findEligibleWinnerForSlot(slot.id);
   if (!winnerRows.length) {
-    await bidModel.closeWithoutWinner(slot.id);
-    return { message: 'No eligible bids found for this slot' };
+    // For coursework demonstration: fallback to a random alumni if no one bid
+    const randomAlumni = await bidModel.getRandomAlumni();
+    if (randomAlumni.length > 0) {
+      winnerRows = [{
+        user_id: randomAlumni[0].user_id,
+        id: null, // No real bid
+        amount: 0
+      }];
+    } else {
+      await bidModel.closeWithoutWinner(slot.id);
+      return { message: 'No eligible bids found, and no alumni exist to pick randomly' };
+    }
   }
 
   const winner = winnerRows[0];

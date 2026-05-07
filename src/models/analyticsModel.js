@@ -26,7 +26,7 @@ async function getDashboardSummary(filters = {}) {
     query(`SELECT COUNT(DISTINCT u.id) AS count FROM users u JOIN degrees d ON u.id = d.user_id WHERE u.role = 'alumnus' ${sql}`, params),
     query(`SELECT COUNT(DISTINCT ap.user_id) AS count FROM alumni_profiles ap JOIN degrees d ON ap.user_id = d.user_id WHERE 1=1 ${sql}`, params),
     query(`SELECT COUNT(DISTINCT b.id) AS count FROM bids b JOIN degrees d ON b.user_id = d.user_id WHERE 1=1 ${sql}`, params),
-    query(`SELECT COUNT(DISTINCT fs.id) AS count FROM featured_slots fs JOIN degrees d ON fs.winner_user_id = d.user_id WHERE fs.status IN ('ACTIVE', 'CLOSED') ${sql}`, params)
+    query(`SELECT COUNT(DISTINCT fs.winner_user_id, MONTH(fs.display_date), YEAR(fs.display_date)) AS count FROM featured_slots fs JOIN degrees d ON fs.winner_user_id = d.user_id WHERE fs.status IN ('ACTIVE', 'CLOSED') ${sql}`, params)
   ]);
 
   return {
@@ -293,7 +293,8 @@ async function getAlumniWithFilters(filters = {}) {
       u.email,
       d.title AS degree_programme,
       YEAR(d.completion_date) AS graduation_year,
-      eh.industry
+      eh.industry,
+      (SELECT COUNT(*) FROM login_events le WHERE le.user_id = ap.user_id) AS login_count
     FROM alumni_profiles ap
     JOIN users u ON ap.user_id = u.id
     LEFT JOIN degrees d ON ap.user_id = d.user_id

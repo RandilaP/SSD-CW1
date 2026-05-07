@@ -89,10 +89,31 @@ async function getMonthlyInfo(req, res, next) {
   }
 }
 
+async function getBiddingHistory(req, res, next) {
+  try {
+    const history = await bidModel.getMyBiddingHistory(req.user.userId);
+    return ok(res, history);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function cancelBid(req, res, next) {
+  try {
+    const bidId = Number(req.params.id);
+    await bidModel.cancelBid(req.user.userId, bidId);
+    return ok(res, null, 'Bid cancelled successfully');
+  } catch (error) {
+    return next(error);
+  }
+}
+
 module.exports = {
   placeBid,
   increaseBid,
   getBidStatus,
   getMonthlyInfo,
-  getActiveBid
+  getActiveBid,
+  getBiddingHistory,
+  cancelBid
 };

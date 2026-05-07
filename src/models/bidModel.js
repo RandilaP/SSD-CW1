@@ -220,9 +220,27 @@ async function getTodaysFeaturedAlumnus() {
   return rows[0] || null;
 }
 
+async function getRandomAlumni() {
+  const rows = await query('SELECT user_id FROM alumni_profiles ORDER BY RAND() LIMIT 1');
+  return rows;
+}
+
+async function createDemoActiveSlot(userId) {
+  await query(
+    `INSERT INTO featured_slots (bid_date, display_date, status, winner_user_id, winning_amount)
+     VALUES (DATE_SUB(CURRENT_DATE(), INTERVAL 1 DAY), CURRENT_DATE(), 'ACTIVE', ?, 0)`,
+    [userId]
+  );
+  // Also increment appearance count
+  await query(
+    `UPDATE alumni_profiles SET appearance_count = appearance_count + 1 WHERE user_id = ?`,
+    [userId]
+  );
+}
+
 async function getActiveBidForUser(userId) {
   const rows = await query(
-    `SELECT b.*, fs.status AS slot_status
+    `SELECT b.*, fs.status AS slot_status, fs.display_date
      FROM bids b
      INNER JOIN featured_slots fs ON fs.id = b.slot_id
      WHERE b.user_id = ? AND fs.status = 'OPEN'
@@ -230,6 +248,40 @@ async function getActiveBidForUser(userId) {
     [userId]
   );
   return rows[0] || null;
+}
+
+async function getMyBiddingHistory(userId) {
+  return query(
+    `SELECT b.*, fs.display_date, fs.status AS slot_status
+     FROM bids b
+     INNER JOIN featured_slots fs ON fs.id = b.slot_id
+     WHERE b.user_id = ?
+     ORDER BY b.created_at DESC`,
+    [userId]
+  );
+}
+
+async function cancelBid(userId, bidId) {
+  return withTransaction(async (connection) => {
+    const [rows] = await connection.execute(
+      `SELECT b.*, fs.status AS slot_status
+       FROM bids b
+       INNER JOIN featured_slots fs ON fs.id = b.slot_id
+       WHERE b.id = ? AND b.user_id = ? LIMIT 1`,
+      [bidId, userId]
+    );
+
+    if (!rows.length) {
+      throw Object.assign(new Error('Bid not found'), { status: 404 });
+    }
+
+    if (rows[0].slot_status !== 'OPEN') {
+      throw Object.assign(new Error('Cannot cancel a bid for a closed auction'), { status: 400 });
+    }
+
+    await connection.execute('DELETE FROM bids WHERE id = ?', [bidId]);
+    return true;
+  });
 }
 
 module.exports = {
@@ -244,5 +296,9 @@ module.exports = {
   setWinner,
   closeWithoutWinner,
   activateTodaysFeatured,
-  getTodaysFeaturedAlumnus
+  getTodaysFeaturedAlumnus,
+  getRandomAlumni,
+  createDemoActiveSlot,
+  getMyBiddingHistory,
+  cancelBid
 };

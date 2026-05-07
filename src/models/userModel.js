@@ -71,6 +71,8 @@ async function updatePassword(userId, passwordHash) {
 
 async function logLogin(userId) {
   await query('INSERT INTO login_events (user_id, logged_in_at) VALUES (?, NOW())', [userId]);
+  // Increment appearance_count on login as per user request to track "appearances/logins" in the directory
+  await query('UPDATE alumni_profiles SET appearance_count = appearance_count + 1 WHERE user_id = ?', [userId]);
 }
 
 async function createSession(userId, token, expiresAt) {

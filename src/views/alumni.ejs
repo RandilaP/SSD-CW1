@@ -21,6 +21,11 @@
 
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
       <h1>Alumni Directory</h1>
+      <button id="getFeaturedBtn" class="btn btn-primary">Get Featured Alumni Today</button>
+    </div>
+
+    <div id="featuredAlumniContainer" style="display: none; background: linear-gradient(135deg, rgba(13,110,253,0.1) 0%, rgba(102,16,242,0.1) 100%); padding: 1.5rem; border: 1px solid var(--primary-color); border-radius: var(--radius); margin-bottom: 2rem;">
+      <!-- Featured Alumni Data Will Load Here -->
     </div>
 
     <!-- Filters -->
@@ -90,6 +95,7 @@
             <th style="padding: 1rem;">Grad Year</th>
             <th style="padding: 1rem;">Industry</th>
             <th style="padding: 1rem;">Email</th>
+            <th style="padding: 1rem;">Logins</th>
             <th style="padding: 1rem;">Appearances</th>
           </tr>
         </thead>

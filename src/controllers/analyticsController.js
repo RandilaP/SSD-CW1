@@ -1,5 +1,7 @@
 const { ok } = require('../lib/response');
 const analyticsModel = require('../models/analyticsModel');
+const bidModel = require('../models/bidModel');
+const bidService = require('../services/bidService');
 
 async function getDashboardData(req, res, next) {
   try {
@@ -158,11 +160,52 @@ async function getAlumniDirectory(req, res, next) {
   }
 }
 
+async function getFeaturedAlumniToday(req, res, next) {
+  try {
+    let featured = await bidModel.getTodaysFeaturedAlumnus();
+    if (!featured) {
+      // Run the scheduler manually if not found
+      await bidService.chooseDailyWinner();
+      await bidService.activateFeaturedProfiles();
+      featured = await bidModel.getTodaysFeaturedAlumnus();
+      
+      // If STILL not found (because the scheduler sets the winner for TOMORROW),
+      // we force an active slot for TODAY for demonstration purposes.
+      if (!featured) {
+        const randomAlumni = await bidModel.getRandomAlumni();
+        if (randomAlumni.length > 0) {
+          await bidModel.createDemoActiveSlot(randomAlumni[0].user_id);
+          featured = await bidModel.getTodaysFeaturedAlumnus();
+        }
+      }
+    }
+    
+    if (!featured) {
+      return ok(res, null, 'No featured alumni found even after running scheduler');
+    }
+    return ok(res, featured, 'Featured alumni fetched successfully');
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function runScheduler(req, res, next) {
+  try {
+    const winnerResult = await bidService.chooseDailyWinner();
+    const activationResult = await bidService.activateFeaturedProfiles();
+    return ok(res, { winner: winnerResult, activation: activationResult }, 'Manual scheduler run completed successfully');
+  } catch (error) {
+    return next(error);
+  }
+}
+
 module.exports = {
   getDashboardData,
   getQualifications,
   getSkillsGap,
   getEmployment,
   getExportData,
-  getAlumniDirectory
+  getAlumniDirectory,
+  getFeaturedAlumniToday,
+  runScheduler
 };

@@ -89,6 +89,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // Now check bid status
       await checkBidStatus();
       loadMonthlyInfo();
+      loadBiddingHistory();
     } catch (error) {
       showAlert(error.message, 'error');
     }
@@ -112,6 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
       showAlert('Bid increased successfully!');
       increaseBidForm.reset();
       await checkBidStatus();
+      loadBiddingHistory();
     } catch (error) {
       showAlert(error.message, 'error');
     }
@@ -153,8 +155,60 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // Load bidding history
+  async function loadBiddingHistory() {
+    const list = document.getElementById('biddingHistoryList');
+    try {
+      const response = await api.request('/bids/history');
+      const history = response.data;
+
+      if (!history || history.length === 0) {
+        list.innerHTML = '<p style="color: var(--text-secondary); font-style: italic;">No bidding history found.</p>';
+        return;
+      }
+
+      list.innerHTML = `
+        <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+          <thead style="border-bottom: 2px solid var(--surface-border); background: #f8f9fa;">
+            <tr>
+              <th style="padding: 0.75rem;">Date</th>
+              <th style="padding: 0.75rem;">Slot Date</th>
+              <th style="padding: 0.75rem;">Amount (£)</th>
+              <th style="padding: 0.75rem;">Slot Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${history.map(b => {
+              return `
+                <tr style="border-bottom: 1px solid var(--surface-border);">
+                  <td style="padding: 0.75rem;">${new Date(b.created_at).toLocaleDateString()}</td>
+                  <td style="padding: 0.75rem;">${new Date(b.display_date).toLocaleDateString()}</td>
+                  <td style="padding: 0.75rem;">£${parseFloat(b.amount).toFixed(2)}</td>
+                  <td style="padding: 0.75rem;"><span class="badge" style="background: ${getSlotStatusColor(b.slot_status)};">${b.slot_status}</span></td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+    } catch (error) {
+      list.innerHTML = '<p style="color: var(--text-secondary); font-style: italic;">Failed to load history.</p>';
+    }
+  }
+
+  function getSlotStatusColor(status) {
+    switch (status) {
+      case 'OPEN': return '#0d6efd';
+      case 'SCHEDULED': return '#6610f2';
+      case 'ACTIVE': return '#198754';
+      case 'CLOSED': return '#6c757d';
+      default: return '#000';
+    }
+  }
+
   // Init
   loadMonthlyInfo();
   loadFeatured();
   loadActiveBid();
+  loadBiddingHistory();
 });

@@ -75,7 +75,12 @@ document.addEventListener('DOMContentLoaded', () => {
           body: JSON.stringify({ email, password, role })
         });
 
-        registerSuccess.innerHTML = `Registration successful!<br>Please verify your email using this link:<br><a href="${response.data.verifyUrl}" target="_blank">${response.data.verifyUrl}</a><br><br>You will be redirected to login shortly...`;
+        registerSuccess.innerHTML = `
+          Registration successful!<br>
+          <small>An email has been sent to your inbox.</small><br><br>
+          <small><strong>For Demonstration:</strong> <a href="${response.data.verifyUrl}" target="_blank">Click here to verify</a></small><br><br>
+          <small>You will be redirected to login shortly...</small>
+        `;
         registerSuccess.style.display = 'block';
         registerForm.reset();
         
