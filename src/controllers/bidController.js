@@ -66,8 +66,33 @@ async function getBidStatus(req, res, next) {
   }
 }
 
+async function getActiveBid(req, res, next) {
+  try {
+    const bid = await bidModel.getActiveBidForUser(req.user.userId);
+    if (!bid) {
+      return ok(res, null, 'No active bid found');
+    }
+    // Still use the blind status logic
+    const status = await bidModel.getBidStatus(req.user.userId, bid.id);
+    return ok(res, status);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function getMonthlyInfo(req, res, next) {
+  try {
+    const info = await bidModel.getMonthlyWinInfo(req.user.userId);
+    return ok(res, info);
+  } catch (error) {
+    return next(error);
+  }
+}
+
 module.exports = {
   placeBid,
   increaseBid,
-  getBidStatus
+  getBidStatus,
+  getMonthlyInfo,
+  getActiveBid
 };

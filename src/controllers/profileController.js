@@ -10,14 +10,16 @@ function normalizeProfileItemBody(section, body) {
       company_name: sanitizeText(body.company_name),
       role_title: roleTitle,
       start_date: body.start_date,
-      end_date: body.end_date || null
+      end_date: body.end_date || null,
+      industry: sanitizeText(body.industry || '') || null
     };
   }
 
   return {
     title: sanitizeText(body.title),
     source_url: sanitizeText(body.source_url),
-    completion_date: body.completion_date
+    completion_date: body.completion_date,
+    skills: body.skills || null
   };
 }
 

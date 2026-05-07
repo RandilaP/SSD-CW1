@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Alumni Connect | Dashboard</title>
+  <title>Alumni Connect | My Profile</title>
   <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
   <nav class="navbar">
     <div class="navbar-brand">Alumni Connect</div>
     <div class="nav-links">
-      <a href="/dashboard" style="color: white; text-decoration: none;">Dashboard</a>
-      <span id="userEmail" style="color: var(--text-secondary); font-size: 0.9rem;"></span>
+      <a href="/profile">Profile</a>
+      <a href="/bidding">Bidding</a>
       <button id="logoutBtn" class="btn btn-outline" style="padding: 0.4rem 1rem;">Logout</button>
     </div>
   </nav>
@@ -24,26 +24,45 @@
       <aside class="profile-sidebar">
         <form id="avatarForm" enctype="multipart/form-data">
           <div class="profile-image-container">
-            <img id="profileImage" src="https://via.placeholder.com/150/1e293b/94a3b8?text=Avatar" alt="Profile" class="profile-image">
-            <label class="image-upload-overlay">
-              <span>Change Photo</span>
-              <input type="file" id="avatarInput" name="avatar" class="hidden-input" accept="image/*">
-            </label>
+            <img id="profileImage" src="https://via.placeholder.com/150/dddddd/666666?text=Avatar" alt="Profile" class="profile-image">
+            <input type="file" id="avatarInput" name="image" accept="image/*" class="hidden-input">
           </div>
         </form>
-        
-        <h3 id="displayRole" style="margin-bottom: 0.5rem; text-transform: capitalize;">Alumni</h3>
-        <p style="font-size: 0.9rem; margin-bottom: 2rem;">
+        <h2 id="displayName" style="text-align:center; margin-bottom:0.25rem;">Alumni User</h2>
+        <h3 id="displayRole" style="margin-bottom: 0.5rem; text-transform: capitalize; text-align:center;">Alumni</h3>
+        <p style="font-size: 0.9rem; text-align:center; margin-bottom: 1rem;">
           Appearance Count: <strong id="appearanceCount">0</strong>
         </p>
 
+        <!-- Bidding Sidebar Section -->
+        <div id="sidebarBidInfo" style="display: none; border-top: 1px solid var(--surface-border); padding-top: 1rem; margin-top: 1rem;">
+          <h4 style="font-size: 0.9rem; margin-bottom: 0.5rem;">Current Bid Status</h4>
+          <p style="font-size: 0.85rem;">Status: <strong id="sidebarBidStatus">—</strong></p>
+          
+          <form id="sidebarIncreaseForm" style="margin-top: 0.75rem;">
+            <div class="form-group">
+              <input type="number" id="sidebarIncreaseAmount" class="form-control" placeholder="New amount (£)" required min="1" step="0.01" style="font-size: 0.85rem; padding: 0.3rem;">
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" style="font-size: 0.85rem; padding: 0.3rem;">Increase Bid</button>
+          </form>
+          <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.5rem; text-align: center;">
+            <a href="/bidding" style="color: var(--primary-color);">Manage all bids</a>
+          </p>
+        </div>
       </aside>
 
       <!-- Main Content -->
       <main class="profile-content">
+
+        <!-- Personal Information -->
         <div class="section-header">
           <h2>Personal Information</h2>
           <button id="editProfileBtn" class="btn btn-outline" style="padding: 0.4rem 1rem;">Edit</button>
+        </div>
+
+        <div id="profileDisplay">
+          <p><strong>Biography:</strong> <span id="displayBio">No biography provided.</span></p>
+          <p><strong>LinkedIn:</strong> <a id="displayLinkedin" href="#" target="_blank">Not provided</a></p>
         </div>
 
         <form id="profileForm" style="display: none;">
@@ -59,46 +78,107 @@
           </div>
           <div class="form-group">
             <label class="form-label" for="bio">Biography</label>
-            <textarea id="bio" class="form-control" rows="4" placeholder="Tell us about your professional journey..."></textarea>
+            <textarea id="bio" class="form-control" rows="4" placeholder="Tell us about yourself..."></textarea>
           </div>
           <div class="form-group">
             <label class="form-label" for="linkedinUrl">LinkedIn URL</label>
-            <input type="url" id="linkedinUrl" class="form-control" placeholder="https://linkedin.com/in/yourprofile">
+            <input type="url" id="linkedinUrl" class="form-control" placeholder="https://linkedin.com/in/your-profile">
           </div>
-          <div style="display: flex; gap: 1rem; justify-content: flex-end;">
-            <button type="button" id="cancelEditBtn" class="btn btn-outline">Cancel</button>
+          <div style="display:flex; gap:0.5rem;">
             <button type="submit" class="btn btn-primary">Save Changes</button>
+            <button type="button" id="cancelEditBtn" class="btn btn-outline">Cancel</button>
           </div>
         </form>
 
-        <div id="profileDisplay" style="margin-bottom: 3rem;">
-          <div style="margin-bottom: 1.5rem;">
-            <h4 style="color: var(--text-secondary); margin-bottom: 0.5rem; font-size: 0.9rem;">Name</h4>
-            <p id="displayName" style="line-height: 1.6; font-weight: bold; font-size: 1.2rem;">Alumni User</p>
-          </div>
-          <div style="margin-bottom: 1.5rem;">
-            <h4 style="color: var(--text-secondary); margin-bottom: 0.5rem; font-size: 0.9rem;">Biography</h4>
-            <p id="displayBio" style="line-height: 1.6;">No biography provided.</p>
-          </div>
-          <div>
-            <h4 style="color: var(--text-secondary); margin-bottom: 0.5rem; font-size: 0.9rem;">LinkedIn</h4>
-            <a id="displayLinkedin" href="#" target="_blank" style="word-break: break-all;">Not provided</a>
-          </div>
+        <hr style="margin: 2rem 0;">
+
+        <!-- Degrees Section -->
+        <div class="section-header">
+          <h2>Degrees</h2>
+          <button id="addDegreeBtn" class="btn btn-outline" style="padding: 0.4rem 1rem;">Add Degree</button>
         </div>
 
-        <div class="section-header" style="margin-top: 3rem;">
+        <form id="degreeForm" style="display: none; padding: 1.5rem; margin-bottom: 1rem; border: 1px solid var(--surface-border); border-radius: var(--radius);">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label class="form-label" for="degreeTitle">Degree Programme</label>
+              <select id="degreeTitle" class="form-control" required>
+                <option value="">Select Degree...</option>
+                <option value="BSc Computer Science">BSc Computer Science</option>
+                <option value="BSc Software Engineering">BSc Software Engineering</option>
+                <option value="BSc Information Technology">BSc Information Technology</option>
+                <option value="BSc Data Science">BSc Data Science</option>
+                <option value="BSc Cybersecurity">BSc Cybersecurity</option>
+                <option value="BA Business Administration">BA Business Administration</option>
+                <option value="BA Marketing">BA Marketing</option>
+                <option value="BEng Electrical Engineering">BEng Electrical Engineering</option>
+                <option value="BEng Mechanical Engineering">BEng Mechanical Engineering</option>
+                <option value="MSc Computer Science">MSc Computer Science</option>
+                <option value="MSc Data Science">MSc Data Science</option>
+                <option value="MSc Cybersecurity">MSc Cybersecurity</option>
+                <option value="MSc Software Engineering">MSc Software Engineering</option>
+                <option value="MBA">MBA</option>
+                <option value="PhD Computer Science">PhD Computer Science</option>
+                <option value="PhD Engineering">PhD Engineering</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="degreeYear">Graduation Year</label>
+              <select id="degreeYear" class="form-control" required>
+                <option value="">Select Year...</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="degreeUrl">Certificate URL</label>
+            <input type="url" id="degreeUrl" class="form-control" placeholder="https://..." required>
+          </div>
+          <div style="display:flex; gap:0.5rem;">
+            <button type="submit" class="btn btn-primary">Add Degree</button>
+            <button type="button" id="cancelDegreeBtn" class="btn btn-outline">Cancel</button>
+          </div>
+        </form>
+        <div id="degreesList"></div>
+
+        <hr style="margin: 2rem 0;">
+
+        <!-- Employment History -->
+        <div class="section-header">
           <h2>Employment History</h2>
           <button id="addEmpBtn" class="btn btn-outline" style="padding: 0.4rem 1rem;">Add Employment</button>
         </div>
 
-        <form id="empForm" style="display: none; padding: 1.5rem; margin-bottom: 2rem; border: 1px solid var(--surface-border); border-radius: var(--radius);">
-          <div class="form-group">
-            <label class="form-label" for="empCompany">Company Name</label>
-            <input type="text" id="empCompany" class="form-control" required>
+        <form id="empForm" style="display: none; padding: 1.5rem; margin-bottom: 1rem; border: 1px solid var(--surface-border); border-radius: var(--radius);">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label class="form-label" for="empCompany">Company Name</label>
+              <input type="text" id="empCompany" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="empRole">Job Title</label>
+              <input type="text" id="empRole" class="form-control" required>
+            </div>
           </div>
           <div class="form-group">
-            <label class="form-label" for="empRole">Role Title</label>
-            <input type="text" id="empRole" class="form-control" required>
+            <label class="form-label" for="empIndustry">Industry</label>
+            <select id="empIndustry" class="form-control">
+              <option value="">Select Industry...</option>
+              <option value="Technology">Technology</option>
+              <option value="Finance & Banking">Finance & Banking</option>
+              <option value="Healthcare">Healthcare</option>
+              <option value="Education">Education</option>
+              <option value="Manufacturing">Manufacturing</option>
+              <option value="Retail & E-commerce">Retail & E-commerce</option>
+              <option value="Consulting">Consulting</option>
+              <option value="Telecommunications">Telecommunications</option>
+              <option value="Media & Entertainment">Media & Entertainment</option>
+              <option value="Government & Public Sector">Government & Public Sector</option>
+              <option value="Energy & Utilities">Energy & Utilities</option>
+              <option value="Construction & Real Estate">Construction & Real Estate</option>
+              <option value="Transportation & Logistics">Transportation & Logistics</option>
+              <option value="Nonprofit & NGO">Nonprofit & NGO</option>
+              <option value="Other">Other</option>
+            </select>
           </div>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
             <div class="form-group">
@@ -106,59 +186,178 @@
               <input type="date" id="empStart" class="form-control" required>
             </div>
             <div class="form-group">
-              <label class="form-label" for="empEnd">End Date</label>
+              <label class="form-label" for="empEnd">End Date <small>(leave blank if current)</small></label>
               <input type="date" id="empEnd" class="form-control">
             </div>
           </div>
-          <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+          <div style="display:flex; gap:0.5rem;">
+            <button type="submit" class="btn btn-primary">Add Employment</button>
             <button type="button" id="cancelEmpBtn" class="btn btn-outline">Cancel</button>
-            <button type="submit" class="btn btn-primary">Save Employment</button>
           </div>
         </form>
+        <div id="employmentList"></div>
 
-        <div id="employmentList" style="margin-bottom: 3rem;">
-          <p style="color: var(--text-secondary); font-style: italic;">No employment history added yet.</p>
+        <hr style="margin: 2rem 0;">
+
+        <!-- Certifications -->
+        <div class="section-header">
+          <h2>Certifications</h2>
+          <button id="addCertBtn" class="btn btn-outline" style="padding: 0.4rem 1rem;">Add Certification</button>
         </div>
 
-        <div class="section-header" style="margin-top: 3rem;">
-          <h2>Qualifications</h2>
-          <button id="addQualBtn" class="btn btn-outline" style="padding: 0.4rem 1rem;">Add New</button>
-        </div>
-
-        <form id="qualForm" style="display: none; padding: 1.5rem; margin-bottom: 2rem; border: 1px solid var(--surface-border); border-radius: var(--radius);">
+        <form id="certForm" style="display: none; padding: 1.5rem; margin-bottom: 1rem; border: 1px solid var(--surface-border); border-radius: var(--radius);">
+          <div class="form-group">
+            <label class="form-label" for="certTitle">Certification Name</label>
+            <input type="text" id="certTitle" class="form-control" placeholder="e.g. AWS Solutions Architect" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="certSkills">Skills</label>
+            <select id="certSkills" class="form-control skill-select" multiple size="4">
+              <option value="JavaScript">JavaScript</option>
+              <option value="Python">Python</option>
+              <option value="Java">Java</option>
+              <option value="C#">C#</option>
+              <option value="SQL">SQL</option>
+              <option value="AWS">AWS</option>
+              <option value="Azure">Azure</option>
+              <option value="Docker">Docker</option>
+              <option value="React">React</option>
+              <option value="Node.js">Node.js</option>
+              <option value="Machine Learning">Machine Learning</option>
+              <option value="Cybersecurity">Cybersecurity</option>
+              <option value="Data Analysis">Data Analysis</option>
+              <option value="Project Management">Project Management</option>
+              <option value="Agile">Agile</option>
+              <option value="DevOps">DevOps</option>
+              <option value="Cloud Computing">Cloud Computing</option>
+              <option value="Networking">Networking</option>
+            </select>
+            <small style="color: var(--text-secondary); display: block; margin-top: 0.25rem;">Hold Ctrl/Cmd to select multiple skills</small>
+          </div>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
             <div class="form-group">
-              <label class="form-label" for="qualType">Type</label>
-              <select id="qualType" class="form-control" required>
-                <option value="degrees">Degree</option>
-                <option value="certifications">Certification</option>
-                <option value="licences">Licence</option>
-                <option value="short-courses">Short Course</option>
-              </select>
+              <label class="form-label" for="certDate">Completion Date</label>
+              <input type="date" id="certDate" class="form-control" required>
             </div>
             <div class="form-group">
-              <label class="form-label" for="qualDate">Completion Date</label>
-              <input type="date" id="qualDate" class="form-control" required>
+              <label class="form-label" for="certUrl">Certificate URL</label>
+              <input type="url" id="certUrl" class="form-control" placeholder="https://..." required>
             </div>
           </div>
-          <div class="form-group">
-            <label class="form-label" for="qualTitle">Title</label>
-            <input type="text" id="qualTitle" class="form-control" placeholder="e.g. BSc Computer Science" required>
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="qualUrl">Institution URL</label>
-            <input type="url" id="qualUrl" class="form-control" placeholder="https://university.edu" required>
-          </div>
-          <div style="display: flex; gap: 1rem; justify-content: flex-end;">
-            <button type="button" id="cancelQualBtn" class="btn btn-outline">Cancel</button>
-            <button type="submit" class="btn btn-primary">Save Qualification</button>
+          <div style="display:flex; gap:0.5rem;">
+            <button type="submit" class="btn btn-primary">Add Certification</button>
+            <button type="button" id="cancelCertBtn" class="btn btn-outline">Cancel</button>
           </div>
         </form>
+        <div id="certificationsList"></div>
 
-        <div id="qualificationsList">
-          <!-- Qualifications will be injected here via JS -->
-          <p style="color: var(--text-secondary); font-style: italic;">No qualifications added yet.</p>
+        <hr style="margin: 2rem 0;">
+
+        <!-- Licences -->
+        <div class="section-header">
+          <h2>Licences</h2>
+          <button id="addLicBtn" class="btn btn-outline" style="padding: 0.4rem 1rem;">Add Licence</button>
         </div>
+
+        <form id="licForm" style="display: none; padding: 1.5rem; margin-bottom: 1rem; border: 1px solid var(--surface-border); border-radius: var(--radius);">
+          <div class="form-group">
+            <label class="form-label" for="licTitle">Licence Name</label>
+            <input type="text" id="licTitle" class="form-control" placeholder="e.g. Certified Ethical Hacker" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="licSkills">Skills</label>
+            <select id="licSkills" class="form-control skill-select" multiple size="4">
+              <option value="JavaScript">JavaScript</option>
+              <option value="Python">Python</option>
+              <option value="Java">Java</option>
+              <option value="C#">C#</option>
+              <option value="SQL">SQL</option>
+              <option value="AWS">AWS</option>
+              <option value="Azure">Azure</option>
+              <option value="Docker">Docker</option>
+              <option value="React">React</option>
+              <option value="Node.js">Node.js</option>
+              <option value="Machine Learning">Machine Learning</option>
+              <option value="Cybersecurity">Cybersecurity</option>
+              <option value="Data Analysis">Data Analysis</option>
+              <option value="Project Management">Project Management</option>
+              <option value="Agile">Agile</option>
+              <option value="DevOps">DevOps</option>
+              <option value="Cloud Computing">Cloud Computing</option>
+              <option value="Networking">Networking</option>
+            </select>
+            <small style="color: var(--text-secondary); display: block; margin-top: 0.25rem;">Hold Ctrl/Cmd to select multiple skills</small>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label class="form-label" for="licDate">Issue Date</label>
+              <input type="date" id="licDate" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="licUrl">Licence URL</label>
+              <input type="url" id="licUrl" class="form-control" placeholder="https://..." required>
+            </div>
+          </div>
+          <div style="display:flex; gap:0.5rem;">
+            <button type="submit" class="btn btn-primary">Add Licence</button>
+            <button type="button" id="cancelLicBtn" class="btn btn-outline">Cancel</button>
+          </div>
+        </form>
+        <div id="licencesList"></div>
+
+        <hr style="margin: 2rem 0;">
+
+        <!-- Short Courses -->
+        <div class="section-header">
+          <h2>Short Courses</h2>
+          <button id="addCourseBtn" class="btn btn-outline" style="padding: 0.4rem 1rem;">Add Course</button>
+        </div>
+
+        <form id="courseForm" style="display: none; padding: 1.5rem; margin-bottom: 1rem; border: 1px solid var(--surface-border); border-radius: var(--radius);">
+          <div class="form-group">
+            <label class="form-label" for="courseTitle">Course Name</label>
+            <input type="text" id="courseTitle" class="form-control" placeholder="e.g. Google Data Analytics" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="courseSkills">Skills</label>
+            <select id="courseSkills" class="form-control skill-select" multiple size="4">
+              <option value="JavaScript">JavaScript</option>
+              <option value="Python">Python</option>
+              <option value="Java">Java</option>
+              <option value="C#">C#</option>
+              <option value="SQL">SQL</option>
+              <option value="AWS">AWS</option>
+              <option value="Azure">Azure</option>
+              <option value="Docker">Docker</option>
+              <option value="React">React</option>
+              <option value="Node.js">Node.js</option>
+              <option value="Machine Learning">Machine Learning</option>
+              <option value="Cybersecurity">Cybersecurity</option>
+              <option value="Data Analysis">Data Analysis</option>
+              <option value="Project Management">Project Management</option>
+              <option value="Agile">Agile</option>
+              <option value="DevOps">DevOps</option>
+              <option value="Cloud Computing">Cloud Computing</option>
+              <option value="Networking">Networking</option>
+            </select>
+            <small style="color: var(--text-secondary); display: block; margin-top: 0.25rem;">Hold Ctrl/Cmd to select multiple skills</small>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label class="form-label" for="courseDate">Completion Date</label>
+              <input type="date" id="courseDate" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="courseUrl">Certificate URL</label>
+              <input type="url" id="courseUrl" class="form-control" placeholder="https://..." required>
+            </div>
+          </div>
+          <div style="display:flex; gap:0.5rem;">
+            <button type="submit" class="btn btn-primary">Add Course</button>
+            <button type="button" id="cancelCourseBtn" class="btn btn-outline">Cancel</button>
+          </div>
+        </form>
+        <div id="coursesList"></div>
 
       </main>
     </div>

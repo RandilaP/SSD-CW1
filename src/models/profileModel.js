@@ -51,10 +51,10 @@ async function upsertProfile(userId, payload) {
 async function addProfileItem(tableName, userId, payload) {
   const map = {
     degrees: ['title', 'source_url', 'completion_date'],
-    certifications: ['title', 'source_url', 'completion_date'],
-    licences: ['title', 'source_url', 'completion_date'],
-    short_courses: ['title', 'source_url', 'completion_date'],
-    employment_history: ['company_name', 'role_title', 'start_date', 'end_date']
+    certifications: ['title', 'source_url', 'completion_date', 'skills'],
+    licences: ['title', 'source_url', 'completion_date', 'skills'],
+    short_courses: ['title', 'source_url', 'completion_date', 'skills'],
+    employment_history: ['company_name', 'role_title', 'start_date', 'end_date', 'industry']
   };
 
   const fields = map[tableName];
@@ -81,10 +81,10 @@ async function listProfileItems(tableName, userId) {
 async function updateProfileItem(tableName, userId, itemId, payload) {
   const map = {
     degrees: ['title', 'source_url', 'completion_date'],
-    certifications: ['title', 'source_url', 'completion_date'],
-    licences: ['title', 'source_url', 'completion_date'],
-    short_courses: ['title', 'source_url', 'completion_date'],
-    employment_history: ['company_name', 'role_title', 'start_date', 'end_date']
+    certifications: ['title', 'source_url', 'completion_date', 'skills'],
+    licences: ['title', 'source_url', 'completion_date', 'skills'],
+    short_courses: ['title', 'source_url', 'completion_date', 'skills'],
+    employment_history: ['company_name', 'role_title', 'start_date', 'end_date', 'industry']
   };
 
   const fields = map[tableName];

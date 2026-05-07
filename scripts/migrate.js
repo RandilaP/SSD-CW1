@@ -41,6 +41,13 @@ async function run() {
       await pool.query(analyticsSql);
     }
 
+    // Run profile enhancements migration
+    await ensureColumn('employment_history', 'industry', "ALTER TABLE employment_history ADD COLUMN industry VARCHAR(100) NULL AFTER end_date");
+    await ensureColumn('certifications', 'skills', "ALTER TABLE certifications ADD COLUMN skills VARCHAR(500) NULL AFTER completion_date");
+    await ensureColumn('licences', 'skills', "ALTER TABLE licences ADD COLUMN skills VARCHAR(500) NULL AFTER completion_date");
+    await ensureColumn('short_courses', 'skills', "ALTER TABLE short_courses ADD COLUMN skills VARCHAR(500) NULL AFTER completion_date");
+    await ensureColumn('alumni_profiles', 'appearance_count', "ALTER TABLE alumni_profiles ADD COLUMN appearance_count INT NOT NULL DEFAULT 0 AFTER profile_image_url");
+
     await ensureColumn('api_tokens', 'scope', "ALTER TABLE api_tokens ADD COLUMN scope VARCHAR(255) NOT NULL DEFAULT 'featured:read'");
     console.log('Migration completed');
     process.exit(0);

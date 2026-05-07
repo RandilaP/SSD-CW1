@@ -191,6 +191,14 @@ async function activateTodaysFeatured() {
      WHERE display_date = CURRENT_DATE() AND status = 'SCHEDULED'`
   );
 
+  // Increment appearance count for the activated winner.
+  await query(
+    `UPDATE alumni_profiles ap
+     INNER JOIN featured_slots fs ON fs.winner_user_id = ap.user_id
+     SET ap.appearance_count = ap.appearance_count + 1
+     WHERE fs.display_date = CURRENT_DATE() AND fs.status = 'ACTIVE'`
+  );
+
   // Close outdated slots so only one day remains active at a time.
   await query(
     `UPDATE featured_slots
@@ -212,6 +220,18 @@ async function getTodaysFeaturedAlumnus() {
   return rows[0] || null;
 }
 
+async function getActiveBidForUser(userId) {
+  const rows = await query(
+    `SELECT b.*, fs.status AS slot_status
+     FROM bids b
+     INNER JOIN featured_slots fs ON fs.id = b.slot_id
+     WHERE b.user_id = ? AND fs.status = 'OPEN'
+     ORDER BY b.created_at DESC LIMIT 1`,
+    [userId]
+  );
+  return rows[0] || null;
+}
+
 module.exports = {
   getOrCreateTodaySlot,
   placeBid,
@@ -219,6 +239,7 @@ module.exports = {
   getBidStatus,
   getMonthlyWinInfo,
   getOpenSlotForToday,
+  getActiveBidForUser,
   findEligibleWinnerForSlot,
   setWinner,
   closeWithoutWinner,

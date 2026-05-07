@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alumni Connect | Bidding</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-brand">Alumni Connect</div>
+    <div class="nav-links">
+      <a href="/profile">Profile</a>
+      <a href="/bidding">Bidding</a>
+      <button id="logoutBtn" class="btn btn-outline" style="padding: 0.4rem 1rem;">Logout</button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div id="bidAlert" class="alert"></div>
+
+    <h1 style="margin-bottom: 0.5rem;">Blind Bidding — Alumni of the Day</h1>
+    <p style="color: var(--text-secondary); margin-bottom: 2rem;">Place a bid to become the featured alumnus. You cannot see other bids — only whether you are currently winning or losing.</p>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+
+      <!-- Left: Place / Increase Bid -->
+      <div style="background: var(--surface-color); border: 1px solid var(--surface-border); border-radius: var(--radius); padding: 1.5rem;">
+        <h2 style="margin-bottom: 1rem;">Place Your Bid</h2>
+
+        <div id="monthlyInfo" style="padding: 0.75rem; background: #f0f7ff; border: 1px solid #cce0ff; border-radius: var(--radius); margin-bottom: 1rem;">
+          <p style="font-size: 0.9rem;"><strong>Monthly Limit:</strong> <span id="monthlyWins">0</span> / <span id="monthlyMax">3</span> features used</p>
+          <p style="font-size: 0.9rem;"><strong>Remaining Slots:</strong> <span id="monthlyRemaining">3</span></p>
+        </div>
+
+        <form id="placeBidForm">
+          <div class="form-group">
+            <label class="form-label" for="bidAmount">Bid Amount (£)</label>
+            <input type="number" id="bidAmount" class="form-control" placeholder="Enter amount" required min="1" step="0.01">
+          </div>
+          <button type="submit" id="placeBidBtn" class="btn btn-primary btn-block">Place Bid</button>
+        </form>
+
+        <div id="currentBidInfo" style="display: none; margin-top: 1.5rem; padding: 1rem; border: 1px solid var(--surface-border); border-radius: var(--radius);">
+          <h3 style="margin-bottom: 0.5rem;">Your Current Bid</h3>
+          <p>Bid ID: <strong id="currentBidId">—</strong></p>
+          <p>Status: <strong id="currentBidStatus" style="text-transform: uppercase;">—</strong></p>
+
+          <hr style="margin: 1rem 0;">
+          <h3 style="margin-bottom: 0.5rem;">Increase Your Bid</h3>
+          <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem;">You can only increase your bid, never decrease it.</p>
+          <form id="increaseBidForm">
+            <div class="form-group">
+              <label class="form-label" for="increaseAmount">New Amount (£)</label>
+              <input type="number" id="increaseAmount" class="form-control" placeholder="Higher amount" required min="1" step="0.01">
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Increase Bid</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Right: How It Works -->
+      <div style="background: var(--surface-color); border: 1px solid var(--surface-border); border-radius: var(--radius); padding: 1.5rem;">
+        <h2 style="margin-bottom: 1rem;">How Blind Bidding Works</h2>
+        <ol style="padding-left: 1.2rem; line-height: 2;">
+          <li>Place a bid amount — you <strong>cannot see</strong> the highest bid.</li>
+          <li>You will only receive <strong>WINNING</strong> or <strong>LOSING</strong> status feedback.</li>
+          <li>You may <strong>increase</strong> your bid at any time (increase only, no decrease).</li>
+          <li>At <strong>6:00 PM daily</strong>, bidding closes and a winner is automatically selected.</li>
+          <li>The winning alumnus is displayed as <strong>"Alumni of the Day"</strong> from midnight.</li>
+          <li>Monthly limit: max <strong>3 features per month</strong> (4 with event participation).</li>
+        </ol>
+
+        <hr style="margin: 1.5rem 0;">
+        <h3 style="margin-bottom: 0.5rem;">Today's Featured Alumnus</h3>
+        <div id="featuredToday" style="padding: 1rem; background: #f9f9f9; border-radius: var(--radius);">
+          <p style="color: var(--text-secondary); font-style: italic;">Loading...</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/bidding.js"></script>
+</body>
+</html>
