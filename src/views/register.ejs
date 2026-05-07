@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alumni Connect | Register</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-card glass-panel">
+      <div class="auth-header">
+        <h1>Join the Network</h1>
+        <p>Create your professional alumni profile</p>
+      </div>
+
+      <div id="registerAlert" class="alert alert-error"></div>
+      <div id="registerSuccess" class="alert alert-success"></div>
+
+      <form id="registerForm">
+        <div class="form-group">
+          <label class="form-label" for="email">University Email</label>
+          <input type="email" id="email" class="form-control" placeholder="your.name@university.edu" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input type="password" id="password" class="form-control" placeholder="••••••••" required minlength="8">
+          <small style="color: var(--text-secondary); margin-top: 0.25rem; display: block;">Min 8 chars, 1 uppercase, 1 number, 1 special char.</small>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label" for="confirmPassword">Confirm Password</label>
+          <input type="password" id="confirmPassword" class="form-control" placeholder="••••••••" required minlength="8">
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+      </form>
+
+      <div style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-secondary);">
+        Already have an account? <a href="/login">Sign in</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>

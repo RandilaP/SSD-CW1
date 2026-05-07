@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alumni Connect | Dashboard</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-brand">Alumni Connect</div>
+    <div class="nav-links">
+      <span id="userEmail" style="color: var(--text-secondary); font-size: 0.9rem;"></span>
+      <button id="logoutBtn" class="btn btn-outline" style="padding: 0.4rem 1rem;">Logout</button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div id="profileAlert" class="alert"></div>
+
+    <div class="profile-grid">
+      <!-- Sidebar -->
+      <aside class="profile-sidebar">
+        <form id="avatarForm" enctype="multipart/form-data">
+          <div class="profile-image-container">
+            <img id="profileImage" src="https://via.placeholder.com/150/1e293b/94a3b8?text=Avatar" alt="Profile" class="profile-image">
+            <label class="image-upload-overlay">
+              <span>Change Photo</span>
+              <input type="file" id="avatarInput" name="avatar" class="hidden-input" accept="image/*">
+            </label>
+          </div>
+        </form>
+        
+        <h3 id="displayRole" style="margin-bottom: 0.5rem; text-transform: capitalize;">Alumni</h3>
+        <p style="font-size: 0.9rem; margin-bottom: 2rem;">
+          Appearance Count: <strong id="appearanceCount">0</strong>
+        </p>
+
+      </aside>
+
+      <!-- Main Content -->
+      <main class="profile-content">
+        <div class="section-header">
+          <h2>Personal Information</h2>
+          <button id="editProfileBtn" class="btn btn-outline" style="padding: 0.4rem 1rem;">Edit</button>
+        </div>
+
+        <form id="profileForm" style="display: none;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label class="form-label" for="firstName">First Name</label>
+              <input type="text" id="firstName" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="lastName">Last Name</label>
+              <input type="text" id="lastName" class="form-control" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="bio">Biography</label>
+            <textarea id="bio" class="form-control" rows="4" placeholder="Tell us about your professional journey..."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="linkedinUrl">LinkedIn URL</label>
+            <input type="url" id="linkedinUrl" class="form-control" placeholder="https://linkedin.com/in/yourprofile">
+          </div>
+          <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+            <button type="button" id="cancelEditBtn" class="btn btn-outline">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </div>
+        </form>
+
+        <div id="profileDisplay" style="margin-bottom: 3rem;">
+          <div style="margin-bottom: 1.5rem;">
+            <h4 style="color: var(--text-secondary); margin-bottom: 0.5rem; font-size: 0.9rem;">Name</h4>
+            <p id="displayName" style="line-height: 1.6; font-weight: bold; font-size: 1.2rem;">Alumni User</p>
+          </div>
+          <div style="margin-bottom: 1.5rem;">
+            <h4 style="color: var(--text-secondary); margin-bottom: 0.5rem; font-size: 0.9rem;">Biography</h4>
+            <p id="displayBio" style="line-height: 1.6;">No biography provided.</p>
+          </div>
+          <div>
+            <h4 style="color: var(--text-secondary); margin-bottom: 0.5rem; font-size: 0.9rem;">LinkedIn</h4>
+            <a id="displayLinkedin" href="#" target="_blank" style="word-break: break-all;">Not provided</a>
+          </div>
+        </div>
+
+        <div class="section-header" style="margin-top: 3rem;">
+          <h2>Employment History</h2>
+          <button id="addEmpBtn" class="btn btn-outline" style="padding: 0.4rem 1rem;">Add Employment</button>
+        </div>
+
+        <form id="empForm" style="display: none; padding: 1.5rem; margin-bottom: 2rem; border: 1px solid var(--surface-border); border-radius: var(--radius);">
+          <div class="form-group">
+            <label class="form-label" for="empCompany">Company Name</label>
+            <input type="text" id="empCompany" class="form-control" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="empRole">Role Title</label>
+            <input type="text" id="empRole" class="form-control" required>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label class="form-label" for="empStart">Start Date</label>
+              <input type="date" id="empStart" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="empEnd">End Date</label>
+              <input type="date" id="empEnd" class="form-control">
+            </div>
+          </div>
+          <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+            <button type="button" id="cancelEmpBtn" class="btn btn-outline">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Employment</button>
+          </div>
+        </form>
+
+        <div id="employmentList" style="margin-bottom: 3rem;">
+          <p style="color: var(--text-secondary); font-style: italic;">No employment history added yet.</p>
+        </div>
+
+        <div class="section-header" style="margin-top: 3rem;">
+          <h2>Qualifications</h2>
+          <button id="addQualBtn" class="btn btn-outline" style="padding: 0.4rem 1rem;">Add New</button>
+        </div>
+
+        <form id="qualForm" style="display: none; padding: 1.5rem; margin-bottom: 2rem; border: 1px solid var(--surface-border); border-radius: var(--radius);">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label class="form-label" for="qualType">Type</label>
+              <select id="qualType" class="form-control" required>
+                <option value="degrees">Degree</option>
+                <option value="certifications">Certification</option>
+                <option value="licences">Licence</option>
+                <option value="short-courses">Short Course</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="qualDate">Completion Date</label>
+              <input type="date" id="qualDate" class="form-control" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="qualTitle">Title</label>
+            <input type="text" id="qualTitle" class="form-control" placeholder="e.g. BSc Computer Science" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="qualUrl">Institution URL</label>
+            <input type="url" id="qualUrl" class="form-control" placeholder="https://university.edu" required>
+          </div>
+          <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+            <button type="button" id="cancelQualBtn" class="btn btn-outline">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Qualification</button>
+          </div>
+        </form>
+
+        <div id="qualificationsList">
+          <!-- Qualifications will be injected here via JS -->
+          <p style="color: var(--text-secondary); font-style: italic;">No qualifications added yet.</p>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/profile.js"></script>
+</body>
+</html>

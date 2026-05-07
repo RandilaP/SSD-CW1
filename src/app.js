@@ -13,7 +13,10 @@ const { mountSwagger } = require('./docs/swagger');
 
 const app = express();
 
-app.use(helmet());
+app.use(helmet({
+  contentSecurityPolicy: false,
+  crossOriginEmbedderPolicy: false
+}));
 app.use(
   cors({
     origin: env.corsOrigin === '*' ? true : env.corsOrigin,
@@ -25,6 +28,10 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(morgan('dev'));
 app.use('/uploads', express.static(path.join(__dirname, 'public', 'uploads')));
+app.use(express.static(path.join(__dirname, 'public')));
+
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
 
 app.use(
   '/api/auth',
@@ -45,6 +52,9 @@ app.use(
 app.use(usageLogger);
 mountSwagger(app);
 app.use('/api', routes);
+
+const viewRoutes = require('./routes/viewRoutes');
+app.use('/', viewRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
