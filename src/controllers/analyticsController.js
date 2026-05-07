@@ -3,28 +3,39 @@ const analyticsModel = require('../models/analyticsModel');
 
 async function getDashboardData(req, res, next) {
   try {
+    const filters = {
+      programme: req.query.programme || null,
+      year: req.query.year || null
+    };
+
     const [
       summary,
       qualifications,
       registrations,
       employment,
+      commonJobTitles,
+      topEmployers,
       skillsGap,
       profileCompleteness,
       biddingTrends,
       topFeatured,
       monthlyActive,
-      employmentTimeline
+      employmentTimeline,
+      geographical
     ] = await Promise.all([
-      analyticsModel.getDashboardSummary(),
-      analyticsModel.getQualificationDistribution(),
-      analyticsModel.getRegistrationTrends(),
-      analyticsModel.getEmploymentBySector(),
-      analyticsModel.getSkillsGapAnalysis(),
-      analyticsModel.getProfileCompleteness(),
-      analyticsModel.getBiddingTrends(),
-      analyticsModel.getTopFeaturedAlumni(),
-      analyticsModel.getMonthlyActiveUsers(),
-      analyticsModel.getEmploymentTimeline()
+      analyticsModel.getDashboardSummary(filters),
+      analyticsModel.getQualificationDistribution(filters),
+      analyticsModel.getRegistrationTrends(filters),
+      analyticsModel.getEmploymentBySector(filters),
+      analyticsModel.getCommonJobTitles(filters),
+      analyticsModel.getTopEmployers(filters),
+      analyticsModel.getSkillsGapAnalysis(filters),
+      analyticsModel.getProfileCompleteness(filters),
+      analyticsModel.getBiddingTrends(filters),
+      analyticsModel.getTopFeaturedAlumni(filters),
+      analyticsModel.getMonthlyActiveUsers(filters),
+      analyticsModel.getEmploymentTimeline(filters),
+      analyticsModel.getGeographicalDistribution(filters)
     ]);
 
     return ok(res, {
@@ -32,12 +43,15 @@ async function getDashboardData(req, res, next) {
       qualifications,
       registrations,
       employment,
+      commonJobTitles,
+      topEmployers,
       skillsGap,
       profileCompleteness,
       biddingTrends,
       topFeatured,
       monthlyActive,
-      employmentTimeline
+      employmentTimeline,
+      geographical
     });
   } catch (error) {
     return next(error);

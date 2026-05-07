@@ -4,21 +4,24 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-  // Only admins can access the dashboard
   const userRole = localStorage.getItem('userRole');
   if (userRole !== 'admin') {
     window.location.href = '/profile';
     return;
   }
 
-  const dashAlert = document.getElementById('dashAlert');
+  const filterForm = document.getElementById('analyticsFilterForm');
+  const filterYearSelect = document.getElementById('filterYear');
   const logoutBtn = document.getElementById('logoutBtn');
+  let charts = {};
 
-  function showAlert(msg, type = 'error') {
-    dashAlert.textContent = msg;
-    dashAlert.className = `alert alert-${type}`;
-    dashAlert.style.display = 'block';
-    setTimeout(() => { dashAlert.style.display = 'none'; }, 4000);
+  // Populate graduation year dropdown
+  const currentYear = new Date().getFullYear();
+  for (let y = currentYear; y >= 1970; y--) {
+    const opt = document.createElement('option');
+    opt.value = y;
+    opt.textContent = y;
+    filterYearSelect.appendChild(opt);
   }
 
   logoutBtn.addEventListener('click', () => {
@@ -27,236 +30,259 @@ document.addEventListener('DOMContentLoaded', () => {
     window.location.href = '/login';
   });
 
-  // Color palette for charts
-  const COLORS = [
-    '#0056b3', '#28a745', '#dc3545', '#ffc107',
-    '#17a2b8', '#6f42c1', '#fd7e14', '#20c997',
-    '#e83e8c', '#6610f2', '#007bff', '#343a40'
-  ];
-
-  async function loadDashboard() {
+  async function loadDashboard(filters = {}) {
     try {
-      const response = await api.request('/analytics/dashboard');
+      let url = '/analytics/dashboard';
+      const params = new URLSearchParams();
+      if (filters.programme) params.append('programme', filters.programme);
+      if (filters.year) params.append('year', filters.year);
+      if (params.toString()) url += `?${params.toString()}`;
+
+      const response = await api.request(url);
       const data = response.data;
 
-      // Summary cards
-      document.getElementById('totalAlumni').textContent = data.summary.totalAlumni;
-      document.getElementById('totalProfiles').textContent = data.summary.totalProfiles;
-      document.getElementById('totalBids').textContent = data.summary.totalBids;
-      document.getElementById('totalFeatured').textContent = data.summary.totalFeatured;
+      // Update summary stats
+      document.getElementById('statTotalAlumni').textContent = data.summary.totalAlumni;
+      document.getElementById('statTotalBids').textContent = data.summary.totalBids;
+      document.getElementById('statTotalFeatured').textContent = data.summary.totalFeatured;
+      document.getElementById('statProfiles').textContent = data.summary.totalProfiles;
 
-      // 1. Qualification Distribution - Bar Chart
-      new Chart(document.getElementById('qualChart'), {
-        type: 'bar',
-        data: {
-          labels: ['Degrees', 'Certifications', 'Licences', 'Short Courses'],
-          datasets: [{
-            label: 'Count',
-            data: [
-              data.qualifications.degrees,
-              data.qualifications.certifications,
-              data.qualifications.licences,
-              data.qualifications.shortCourses
-            ],
-            backgroundColor: COLORS.slice(0, 4)
-          }]
-        },
-        options: {
-          responsive: true,
-          plugins: { legend: { display: false } }
-        }
-      });
-
-      // 2. Registration Trends - Line Chart
-      new Chart(document.getElementById('regChart'), {
-        type: 'line',
-        data: {
-          labels: data.registrations.map(r => r.month),
-          datasets: [{
-            label: 'New Registrations',
-            data: data.registrations.map(r => r.count),
-            borderColor: COLORS[0],
-            backgroundColor: 'rgba(0, 86, 179, 0.1)',
-            fill: true,
-            tension: 0.3
-          }]
-        },
-        options: { responsive: true }
-      });
-
-      // 3. Employment by Company - Pie Chart
-      new Chart(document.getElementById('empChart'), {
-        type: 'pie',
-        data: {
-          labels: data.employment.map(e => e.company_name),
-          datasets: [{
-            data: data.employment.map(e => e.count),
-            backgroundColor: COLORS
-          }]
-        },
-        options: {
-          responsive: true,
-          plugins: {
-            legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } }
-          }
-        }
-      });
-
-      // 4. Skills Gap Analysis - Radar Chart
-      new Chart(document.getElementById('skillsChart'), {
-        type: 'radar',
-        data: {
-          labels: data.skillsGap.map(s => s.moduleCode),
-          datasets: [{
-            label: 'Alumni Coverage %',
-            data: data.skillsGap.map(s => s.coveragePercent),
-            backgroundColor: 'rgba(0, 86, 179, 0.2)',
-            borderColor: COLORS[0],
-            pointBackgroundColor: COLORS[0]
-          }]
-        },
-        options: {
-          responsive: true,
-          scales: {
-            r: { min: 0, max: 100, ticks: { stepSize: 20 } }
-          }
-        }
-      });
-
-      // 5. Profile Completeness - Doughnut Chart
-      new Chart(document.getElementById('profileChart'), {
-        type: 'doughnut',
-        data: {
-          labels: ['With Bio', 'Without Bio', 'With LinkedIn', 'Without LinkedIn', 'With Image', 'Without Image'],
-          datasets: [{
-            data: [
-              data.profileCompleteness.withBio,
-              data.profileCompleteness.withoutBio,
-              data.profileCompleteness.withLinkedin,
-              data.profileCompleteness.withoutLinkedin,
-              data.profileCompleteness.withImage,
-              data.profileCompleteness.withoutImage
-            ],
-            backgroundColor: [COLORS[1], COLORS[2], COLORS[4], COLORS[3], COLORS[5], COLORS[6]]
-          }]
-        },
-        options: {
-          responsive: true,
-          plugins: {
-            legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } }
-          }
-        }
-      });
-
-      // 6. Bidding Trends - Line Chart
-      new Chart(document.getElementById('bidChart'), {
-        type: 'line',
-        data: {
-          labels: data.biddingTrends.map(b => b.bid_date),
-          datasets: [
-            {
-              label: 'Average Bid (£)',
-              data: data.biddingTrends.map(b => b.avg_amount),
-              borderColor: COLORS[0],
-              tension: 0.3
-            },
-            {
-              label: 'Max Bid (£)',
-              data: data.biddingTrends.map(b => b.max_amount),
-              borderColor: COLORS[2],
-              tension: 0.3,
-              borderDash: [5, 5]
-            }
-          ]
-        },
-        options: { responsive: true }
-      });
-
-      // 7. Top Featured Alumni - Horizontal Bar Chart
-      new Chart(document.getElementById('featuredChart'), {
-        type: 'bar',
-        data: {
-          labels: data.topFeatured.map(f => `${f.first_name || ''} ${f.last_name || ''}`.trim() || f.email),
-          datasets: [{
-            label: 'Wins',
-            data: data.topFeatured.map(f => f.win_count),
-            backgroundColor: COLORS[5]
-          }]
-        },
-        options: {
-          indexAxis: 'y',
-          responsive: true,
-          plugins: { legend: { display: false } }
-        }
-      });
-
-      // 8. Monthly Active Users - Polar Area Chart
-      new Chart(document.getElementById('mauChart'), {
-        type: 'polarArea',
-        data: {
-          labels: data.monthlyActive.map(m => m.month),
-          datasets: [{
-            data: data.monthlyActive.map(m => m.active_users),
-            backgroundColor: COLORS.map(c => c + '99')
-          }]
-        },
-        options: {
-          responsive: true,
-          plugins: {
-            legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } }
-          }
-        }
-      });
-
+      renderCharts(data);
+      renderGapInsights(data.skillsGap);
     } catch (error) {
-      if (error.message.includes('Unauthorized') || error.message.includes('Forbidden') || error.message.includes('admin')) {
-        showAlert('Access denied. Admin account required for the analytics dashboard.', 'error');
-      } else {
-        showAlert(error.message, 'error');
-      }
+      console.error('Error loading dashboard:', error);
     }
   }
 
-  // Export CSV buttons
-  document.querySelectorAll('.export-btn').forEach(btn => {
-    btn.addEventListener('click', async () => {
-      const type = btn.dataset.type;
-      try {
-        const token = api.getToken();
-        const response = await fetch(`/api/analytics/export/${type}`, {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
+  function renderCharts(data) {
+    // Destroy existing charts if they exist
+    Object.values(charts).forEach(c => c.destroy());
 
-        if (!response.ok) {
-          throw new Error('Export failed');
+    // 1. Skills Gap Chart (Radar or Bar)
+    charts.skillsGap = new Chart(document.getElementById('skillsGapChart'), {
+      type: 'bar',
+      data: {
+        labels: data.skillsGap.map(g => g.skill),
+        datasets: [{
+          label: 'Alumni Count',
+          data: data.skillsGap.map(g => g.alumniCount),
+          backgroundColor: data.skillsGap.map(g => {
+            if (g.severity === 'critical') return '#dc3545';
+            if (g.severity === 'significant') return '#ffc107';
+            return '#0d6efd';
+          })
+        }]
+      },
+      options: { 
+        indexAxis: 'y', 
+        responsive: true, 
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { enabled: true }
+        },
+        scales: {
+          x: {
+            title: { display: true, text: 'Number of Alumni' },
+            beginAtZero: true
+          },
+          y: {
+            title: { display: true, text: 'Skills' }
+          }
         }
-
-        const blob = await response.blob();
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${type}.csv`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        window.URL.revokeObjectURL(url);
-        showAlert('CSV downloaded successfully', 'success');
-      } catch (error) {
-        showAlert(error.message, 'error');
       }
     });
-  });
 
-  // Download chart as image
-  document.querySelectorAll('canvas').forEach(canvas => {
-    canvas.addEventListener('dblclick', () => {
-      const link = document.createElement('a');
-      link.download = `${canvas.id}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-      showAlert('Chart image downloaded', 'success');
+    // 2. Industry Distribution (Pie)
+    charts.industry = new Chart(document.getElementById('industryChart'), {
+      type: 'pie',
+      data: {
+        labels: data.employment.map(e => e.industry),
+        datasets: [{
+          data: data.employment.map(e => e.count),
+          backgroundColor: ['#0d6efd', '#6610f2', '#6f42c1', '#d63384', '#dc3545', '#fd7e14', '#ffc107', '#198754', '#20c997', '#0dcaf0']
+        }]
+      }
+    });
+
+    // 3. Job Titles (Horizontal Bar)
+    charts.jobTitles = new Chart(document.getElementById('jobTitlesChart'), {
+      type: 'bar',
+      data: {
+        labels: data.commonJobTitles.map(j => j.role_title),
+        datasets: [{
+          label: 'Count',
+          data: data.commonJobTitles.map(j => j.count),
+          backgroundColor: '#20c997'
+        }]
+      },
+      options: { 
+        indexAxis: 'y',
+        scales: {
+          x: { title: { display: true, text: 'Alumni Count' }, beginAtZero: true },
+          y: { title: { display: true, text: 'Job Title' } }
+        }
+      }
+    });
+
+    // 4. Top Employers (Bar)
+    charts.employers = new Chart(document.getElementById('employersChart'), {
+      type: 'bar',
+      data: {
+        labels: data.topEmployers.map(e => e.company_name),
+        datasets: [{
+          label: 'Alumni Count',
+          data: data.topEmployers.map(e => e.count),
+          backgroundColor: '#0d6efd'
+        }]
+      },
+      options: {
+        scales: {
+          x: { title: { display: true, text: 'Employer' } },
+          y: { title: { display: true, text: 'Alumni Count' }, beginAtZero: true }
+        }
+      }
+    });
+    // 5. Geographical Distribution (Doughnut)
+    charts.geo = new Chart(document.getElementById('geoChart'), {
+      type: 'doughnut',
+      data: {
+        labels: data.geographical.map(g => g.location),
+        datasets: [{
+          data: data.geographical.map(g => g.count),
+          backgroundColor: ['#fd7e14', '#ffc107', '#198754', '#0dcaf0', '#0d6efd']
+        }]
+      }
+    });
+
+    // 6. Registration Trends (Line)
+    charts.reg = new Chart(document.getElementById('regChart'), {
+      type: 'line',
+      data: {
+        labels: data.registrations.map(r => r.month),
+        datasets: [{
+          label: 'New Alumni',
+          data: data.registrations.map(r => r.count),
+          borderColor: '#0d6efd',
+          tension: 0.3,
+          fill: true,
+          backgroundColor: 'rgba(13, 110, 253, 0.1)'
+        }]
+      },
+      options: {
+        scales: {
+          x: { title: { display: true, text: 'Month' } },
+          y: { title: { display: true, text: 'New Registrations' }, beginAtZero: true }
+        }
+      }
+    });
+
+    // 7. Employment Timeline (Line)
+    charts.timeline = new Chart(document.getElementById('timelineChart'), {
+      type: 'line',
+      data: {
+        labels: data.employmentTimeline.map(t => t.year),
+        datasets: [{
+          label: 'Job Starts',
+          data: data.employmentTimeline.map(t => t.count),
+          borderColor: '#198754',
+          tension: 0.3
+        }]
+      },
+      options: {
+        scales: {
+          x: { title: { display: true, text: 'Year' } },
+          y: { title: { display: true, text: 'Job Starts' }, beginAtZero: true }
+        }
+      }
+    });
+
+    // 8. Profile Completeness (Doughnut)
+    const pc = data.profileCompleteness;
+    charts.profile = new Chart(document.getElementById('profileCompChart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Complete (Bio + LinkedIn + Image)', 'Incomplete'],
+        datasets: [{
+          data: [pc.withBio, pc.total - pc.withBio],
+          backgroundColor: ['#198754', '#e9ecef']
+        }]
+      }
+    });
+
+    // 9. Qualifications (Radar)
+    const q = data.qualifications;
+    charts.qual = new Chart(document.getElementById('qualChart'), {
+      type: 'radar',
+      data: {
+        labels: ['Degrees', 'Certs', 'Licences', 'Short Courses'],
+        datasets: [{
+          label: 'Total Count',
+          data: [q.degrees, q.certifications, q.licences, q.shortCourses],
+          backgroundColor: 'rgba(102, 16, 242, 0.2)',
+          borderColor: '#6610f2',
+          pointBackgroundColor: '#6610f2'
+        }]
+      },
+      options: {
+        scales: {
+          r: {
+            beginAtZero: true
+          }
+        }
+      }
+    });
+  }
+
+  function renderGapInsights(gaps) {
+    const list = document.getElementById('gapInsightsList');
+    list.innerHTML = '';
+
+    if (gaps.length === 0) {
+      list.innerHTML = '<p style="color: var(--text-secondary);">No significant gaps detected.</p>';
+      return;
+    }
+
+    gaps.slice(0, 5).forEach(gap => {
+      const color = gap.severity === 'critical' ? '#dc3545' : (gap.severity === 'significant' ? '#ffc107' : '#0d6efd');
+      const bg = gap.severity === 'critical' ? '#fff5f5' : (gap.severity === 'significant' ? '#fffbeb' : '#f0f7ff');
+      
+      const div = document.createElement('div');
+      div.style.padding = '1rem';
+      div.style.backgroundColor = bg;
+      div.style.borderLeft = `4px solid ${color}`;
+      div.style.borderRadius = '4px';
+      
+      div.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <strong style="text-transform: capitalize;">${gap.skill}</strong>
+          <span style="font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 10px; background: ${color}; color: white; text-transform: uppercase;">${gap.severity}</span>
+        </div>
+        <p style="font-size: 0.85rem; margin-top: 0.5rem; color: #444;">
+          ${gap.alumniCount} alumni have acquired this skill independently. Consider integrating into the curriculum.
+        </p>
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  filterForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    loadDashboard({
+      programme: document.getElementById('filterProgramme').value,
+      year: document.getElementById('filterYear').value
     });
   });
 
+  document.getElementById('resetFilters').addEventListener('click', () => {
+    filterForm.reset();
+    loadDashboard();
+  });
+
+  document.getElementById('printBtn').addEventListener('click', () => {
+    window.print();
+  });
+
+  // Init
   loadDashboard();
 });

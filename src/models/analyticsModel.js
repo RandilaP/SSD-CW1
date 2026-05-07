@@ -1,12 +1,51 @@
 const { query } = require('../config/database');
 
-// Qualification distribution: count of degrees, certifications, licences, short courses
-async function getQualificationDistribution() {
+// Helper to build filter SQL
+function buildFilterSql(filters, userTableAlias = 'u', degreeTableAlias = 'd') {
+  let sql = '';
+  const params = [];
+
+  if (filters.programme) {
+    sql += ` AND ${degreeTableAlias}.title = ?`;
+    params.push(filters.programme);
+  }
+
+  if (filters.year) {
+    sql += ` AND YEAR(${degreeTableAlias}.completion_date) = ?`;
+    params.push(Number(filters.year));
+  }
+
+  return { sql, params };
+}
+
+// Summary stats for dashboard header
+async function getDashboardSummary(filters = {}) {
+  const { sql, params } = buildFilterSql(filters, 'u', 'd');
+  
+  const [users, profiles, bids, featured] = await Promise.all([
+    query(`SELECT COUNT(DISTINCT u.id) AS count FROM users u JOIN degrees d ON u.id = d.user_id WHERE u.role = 'alumnus' ${sql}`, params),
+    query(`SELECT COUNT(DISTINCT ap.user_id) AS count FROM alumni_profiles ap JOIN degrees d ON ap.user_id = d.user_id WHERE 1=1 ${sql}`, params),
+    query(`SELECT COUNT(DISTINCT b.id) AS count FROM bids b JOIN degrees d ON b.user_id = d.user_id WHERE 1=1 ${sql}`, params),
+    query(`SELECT COUNT(DISTINCT fs.id) AS count FROM featured_slots fs JOIN degrees d ON fs.winner_user_id = d.user_id WHERE fs.status IN ('ACTIVE', 'CLOSED') ${sql}`, params)
+  ]);
+
+  return {
+    totalAlumni: users[0].count,
+    totalProfiles: profiles[0].count,
+    totalBids: bids[0].count,
+    totalFeatured: featured[0].count
+  };
+}
+
+// Qualification distribution
+async function getQualificationDistribution(filters = {}) {
+  const { sql, params } = buildFilterSql(filters, 'u', 'd');
+  
   const [degrees, certifications, licences, shortCourses] = await Promise.all([
-    query('SELECT COUNT(*) AS count FROM degrees'),
-    query('SELECT COUNT(*) AS count FROM certifications'),
-    query('SELECT COUNT(*) AS count FROM licences'),
-    query('SELECT COUNT(*) AS count FROM short_courses')
+    query(`SELECT COUNT(*) AS count FROM degrees d WHERE 1=1 ${sql}`, params),
+    query(`SELECT COUNT(*) AS count FROM certifications c JOIN degrees d ON c.user_id = d.user_id WHERE 1=1 ${sql}`, params),
+    query(`SELECT COUNT(*) AS count FROM licences l JOIN degrees d ON l.user_id = d.user_id WHERE 1=1 ${sql}`, params),
+    query(`SELECT COUNT(*) AS count FROM short_courses sc JOIN degrees d ON sc.user_id = d.user_id WHERE 1=1 ${sql}`, params)
   ]);
 
   return {
@@ -17,87 +56,156 @@ async function getQualificationDistribution() {
   };
 }
 
-// Registration trends: signups grouped by month
-async function getRegistrationTrends() {
+// Registration trends
+async function getRegistrationTrends(filters = {}) {
+  const { sql, params } = buildFilterSql(filters, 'u', 'd');
   return query(
-    `SELECT DATE_FORMAT(created_at, '%Y-%m') AS month, COUNT(*) AS count
-     FROM users
-     WHERE role = 'alumnus'
+    `SELECT DATE_FORMAT(u.created_at, '%Y-%m') AS month, COUNT(*) AS count
+     FROM users u
+     JOIN degrees d ON u.id = d.user_id
+     WHERE u.role = 'alumnus' ${sql}
      GROUP BY month
-     ORDER BY month ASC`
+     ORDER BY month ASC`,
+    params
   );
 }
 
-// Employment by sector: group by company name
-async function getEmploymentBySector() {
+// Employment by industry sector
+async function getEmploymentBySector(filters = {}) {
+  const { sql, params } = buildFilterSql(filters, 'u', 'd');
   return query(
-    `SELECT company_name, COUNT(*) AS count
-     FROM employment_history
-     GROUP BY company_name
-     ORDER BY count DESC
-     LIMIT 15`
+    `SELECT eh.industry, COUNT(*) AS count
+     FROM employment_history eh
+     JOIN degrees d ON eh.user_id = d.user_id
+     WHERE 1=1 ${sql}
+     GROUP BY eh.industry
+     ORDER BY count DESC`,
+    params
   );
 }
 
-// Skills gap: compare alumni certifications/courses against curriculum modules
-async function getSkillsGapAnalysis() {
-  // Get all curriculum skills
+// Most common job titles
+async function getCommonJobTitles(filters = {}) {
+  const { sql, params } = buildFilterSql(filters, 'u', 'd');
+  return query(
+    `SELECT eh.role_title, COUNT(*) AS count
+     FROM employment_history eh
+     JOIN degrees d ON eh.user_id = d.user_id
+     WHERE 1=1 ${sql}
+     GROUP BY eh.role_title
+     ORDER BY count DESC
+     LIMIT 10`,
+    params
+  );
+}
+
+// Top 10 employers
+async function getTopEmployers(filters = {}) {
+  const { sql, params } = buildFilterSql(filters, 'u', 'd');
+  return query(
+    `SELECT eh.company_name, COUNT(*) AS count
+     FROM employment_history eh
+     JOIN degrees d ON eh.user_id = d.user_id
+     WHERE 1=1 ${sql}
+     GROUP BY eh.company_name
+     ORDER BY count DESC
+     LIMIT 10`,
+    params
+  );
+}
+
+// Geographical distribution
+async function getGeographicalDistribution(filters = {}) {
+  const { sql, params } = buildFilterSql(filters, 'u', 'd');
+  return query(
+    `SELECT ap.location, COUNT(*) AS count
+     FROM alumni_profiles ap
+     JOIN degrees d ON ap.user_id = d.user_id
+     WHERE ap.location IS NOT NULL ${sql}
+     GROUP BY ap.location
+     ORDER BY count DESC`,
+    params
+  );
+}
+
+// Skills gap analysis - Enhanced with scenarios
+async function getSkillsGapAnalysis(filters = {}) {
+  const { sql, params } = buildFilterSql(filters, 'u', 'd');
+  
+  // Get curriculum modules
   const modules = await query('SELECT module_code, module_title, skills_tags FROM course_modules');
 
-  // Get all alumni qualification titles (as a proxy for skills)
+  // Get alumni skills from certifications/short courses
   const alumniSkills = await query(
-    `SELECT title FROM certifications
+    `SELECT c.skills 
+     FROM certifications c 
+     JOIN degrees d ON c.user_id = d.user_id 
+     WHERE c.skills IS NOT NULL ${sql}
      UNION ALL
-     SELECT title FROM short_courses
+     SELECT sc.skills 
+     FROM short_courses sc 
+     JOIN degrees d ON sc.user_id = d.user_id 
+     WHERE sc.skills IS NOT NULL ${sql}
      UNION ALL
-     SELECT title FROM degrees
-     UNION ALL
-     SELECT title FROM licences`
+     SELECT l.skills 
+     FROM licences l 
+     JOIN degrees d ON l.user_id = d.user_id 
+     WHERE l.skills IS NOT NULL ${sql}`,
+    [...params, ...params, ...params]
   );
 
-  const alumniTitles = alumniSkills.map(r => r.title.toLowerCase());
+  const allAcquiredSkills = alumniSkills
+    .flatMap(r => (r.skills || '').split(',').map(s => s.trim().toLowerCase()))
+    .filter(s => s.length > 0);
 
-  // For each module, check how many alumni have a matching qualification
-  const gaps = modules.map(mod => {
-    const tags = mod.skills_tags.split(',').map(t => t.trim().toLowerCase());
-    let matchCount = 0;
-
-    for (const title of alumniTitles) {
-      for (const tag of tags) {
-        if (title.includes(tag)) {
-          matchCount++;
-          break;
-        }
-      }
-    }
-
-    return {
-      moduleCode: mod.module_code,
-      moduleTitle: mod.module_title,
-      skillsTags: tags,
-      alumniCoverage: matchCount,
-      totalAlumniQualifications: alumniTitles.length,
-      coveragePercent: alumniTitles.length > 0
-        ? Math.round((matchCount / alumniTitles.length) * 100)
-        : 0
-    };
+  // Group acquired skills to find common ones NOT in curriculum
+  const skillCounts = {};
+  allAcquiredSkills.forEach(s => {
+    skillCounts[s] = (skillCounts[s] || 0) + 1;
   });
+
+  const curriculumSkills = modules
+    .flatMap(m => m.skills_tags.split(',').map(s => s.trim().toLowerCase()))
+    .filter(s => s.length > 0);
+
+  const uniqueCurriculumSkills = new Set(curriculumSkills);
+
+  // Gaps are skills alumni have but curriculum doesn't
+  const gaps = Object.entries(skillCounts)
+    .filter(([skill]) => !uniqueCurriculumSkills.has(skill))
+    .map(([skill, count]) => {
+      let severity = 'emerging';
+      if (count > 5) severity = 'critical';
+      else if (count > 2) severity = 'significant';
+
+      return {
+        skill,
+        alumniCount: count,
+        severity,
+        category: 'Market Demand'
+      };
+    })
+    .sort((a, b) => b.alumniCount - a.alumniCount);
 
   return gaps;
 }
 
-// Profile completeness breakdown
-async function getProfileCompleteness() {
+// Profile completeness
+async function getProfileCompleteness(filters = {}) {
+  const { sql, params } = buildFilterSql(filters, 'u', 'd');
   const rows = await query(
     `SELECT
        COUNT(*) AS total,
-       SUM(CASE WHEN biography IS NOT NULL AND biography != '' THEN 1 ELSE 0 END) AS withBio,
-       SUM(CASE WHEN linkedin_url IS NOT NULL AND linkedin_url != '' THEN 1 ELSE 0 END) AS withLinkedin,
-       SUM(CASE WHEN profile_image_url IS NOT NULL AND profile_image_url != '' THEN 1 ELSE 0 END) AS withImage
-     FROM alumni_profiles`
+       SUM(CASE WHEN ap.biography IS NOT NULL AND ap.biography != '' THEN 1 ELSE 0 END) AS withBio,
+       SUM(CASE WHEN ap.linkedin_url IS NOT NULL AND ap.linkedin_url != '' THEN 1 ELSE 0 END) AS withLinkedin,
+       SUM(CASE WHEN ap.profile_image_url IS NOT NULL AND ap.profile_image_url != '' THEN 1 ELSE 0 END) AS withImage
+     FROM alumni_profiles ap
+     JOIN degrees d ON ap.user_id = d.user_id
+     WHERE 1=1 ${sql}`,
+    params
   );
 
-  const r = rows[0];
+  const r = rows[0] || { total: 0, withBio: 0, withLinkedin: 0, withImage: 0 };
   return {
     total: r.total,
     withBio: r.withBio,
@@ -109,69 +217,66 @@ async function getProfileCompleteness() {
   };
 }
 
-// Bidding trends: average bid amount per day
-async function getBiddingTrends() {
+// Bidding trends
+async function getBiddingTrends(filters = {}) {
+  const { sql, params } = buildFilterSql(filters, 'u', 'd');
   return query(
     `SELECT DATE(b.created_at) AS bid_date,
             COUNT(*) AS bid_count,
-            ROUND(AVG(b.amount), 2) AS avg_amount,
-            ROUND(MAX(b.amount), 2) AS max_amount
+            ROUND(AVG(b.amount), 2) AS avg_amount
      FROM bids b
+     JOIN degrees d ON b.user_id = d.user_id
+     WHERE 1=1 ${sql}
      GROUP BY bid_date
-     ORDER BY bid_date ASC`
+     ORDER BY bid_date ASC`,
+    params
   );
 }
 
-// Top featured alumni: users who won the most slots
-async function getTopFeaturedAlumni() {
+// Top featured alumni
+async function getTopFeaturedAlumni(filters = {}) {
+  const { sql, params } = buildFilterSql(filters, 'u', 'd');
   return query(
     `SELECT ap.first_name, ap.last_name, u.email, COUNT(fs.id) AS win_count
      FROM featured_slots fs
      INNER JOIN users u ON u.id = fs.winner_user_id
      LEFT JOIN alumni_profiles ap ON ap.user_id = fs.winner_user_id
-     WHERE fs.status IN ('SCHEDULED', 'ACTIVE', 'CLOSED')
+     JOIN degrees d ON fs.winner_user_id = d.user_id
+     WHERE fs.status IN ('SCHEDULED', 'ACTIVE', 'CLOSED') ${sql}
      GROUP BY fs.winner_user_id
      ORDER BY win_count DESC
-     LIMIT 10`
+     LIMIT 10`,
+    params
   );
 }
 
-// Monthly active users based on login events
-async function getMonthlyActiveUsers() {
+// Monthly active users
+async function getMonthlyActiveUsers(filters = {}) {
+  const { sql, params } = buildFilterSql(filters, 'u', 'd');
   return query(
-    `SELECT DATE_FORMAT(logged_in_at, '%Y-%m') AS month,
-            COUNT(DISTINCT user_id) AS active_users
-     FROM login_events
+    `SELECT DATE_FORMAT(le.logged_in_at, '%Y-%m') AS month,
+            COUNT(DISTINCT le.user_id) AS active_users
+     FROM login_events le
+     JOIN degrees d ON le.user_id = d.user_id
+     WHERE 1=1 ${sql}
      GROUP BY month
-     ORDER BY month ASC`
+     ORDER BY month ASC`,
+    params
   );
 }
 
-// Employment timeline: how many alumni started jobs each year
-async function getEmploymentTimeline() {
+// Employment timeline
+async function getEmploymentTimeline(filters = {}) {
+  const { sql, params } = buildFilterSql(filters, 'u', 'd');
   return query(
-    `SELECT YEAR(start_date) AS year, COUNT(*) AS count
-     FROM employment_history
+    `SELECT YEAR(eh.start_date) AS year, COUNT(*) AS count
+     FROM employment_history eh
+     JOIN degrees d ON eh.user_id = d.user_id
+     WHERE 1=1 ${sql}
      GROUP BY year
-     ORDER BY year ASC`
+     ORDER BY year ASC`,
+    params
   );
-}
-
-// Summary stats for dashboard header
-async function getDashboardSummary() {
-  const [users, profiles, bids, featured] = await Promise.all([
-    query('SELECT COUNT(*) AS count FROM users WHERE role = ?', ['alumnus']),
-    query('SELECT COUNT(*) AS count FROM alumni_profiles'),
-    query('SELECT COUNT(*) AS count FROM bids'),
-    query("SELECT COUNT(*) AS count FROM featured_slots WHERE status IN ('ACTIVE', 'CLOSED')")
-  ]);
-
-  return {
-    totalAlumni: users[0].count,
-    totalProfiles: profiles[0].count,
-    totalBids: bids[0].count,
-    totalFeatured: featured[0].count
-  };
 }
 
 async function getAlumniWithFilters(filters = {}) {
@@ -184,6 +289,7 @@ async function getAlumniWithFilters(filters = {}) {
       ap.linkedin_url,
       ap.profile_image_url,
       ap.appearance_count,
+      ap.location,
       u.email,
       d.title AS degree_programme,
       YEAR(d.completion_date) AS graduation_year,
@@ -220,6 +326,9 @@ module.exports = {
   getQualificationDistribution,
   getRegistrationTrends,
   getEmploymentBySector,
+  getCommonJobTitles,
+  getTopEmployers,
+  getGeographicalDistribution,
   getSkillsGapAnalysis,
   getProfileCompleteness,
   getBiddingTrends,

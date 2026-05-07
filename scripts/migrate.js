@@ -47,6 +47,14 @@ async function run() {
     await ensureColumn('licences', 'skills', "ALTER TABLE licences ADD COLUMN skills VARCHAR(500) NULL AFTER completion_date");
     await ensureColumn('short_courses', 'skills', "ALTER TABLE short_courses ADD COLUMN skills VARCHAR(500) NULL AFTER completion_date");
     await ensureColumn('alumni_profiles', 'appearance_count', "ALTER TABLE alumni_profiles ADD COLUMN appearance_count INT NOT NULL DEFAULT 0 AFTER profile_image_url");
+    await ensureColumn('alumni_profiles', 'location', "ALTER TABLE alumni_profiles ADD COLUMN location VARCHAR(100) NULL AFTER appearance_count");
+
+    // Run geographical/curriculum migration
+    const geoPath = path.join(__dirname, '..', 'database', 'migrations', '004_geographical_data.sql');
+    if (fs.existsSync(geoPath)) {
+      const geoSql = fs.readFileSync(geoPath, 'utf8');
+      await pool.query(geoSql);
+    }
 
     await ensureColumn('api_tokens', 'scope', "ALTER TABLE api_tokens ADD COLUMN scope VARCHAR(255) NOT NULL DEFAULT 'featured:read'");
     console.log('Migration completed');

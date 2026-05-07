@@ -68,3 +68,20 @@
   padding: 0.25rem 0.5rem;
   font-size: 0.75rem;
 }
+
+@media print {
+  .navbar, .btn, #analyticsFilterForm {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+  .container {
+    padding: 0;
+    max-width: 100%;
+  }
+  .chart-container, .summary-card {
+    border: 1px solid #ddd !important;
+    break-inside: avoid;
+  }
+}

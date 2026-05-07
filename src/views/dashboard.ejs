@@ -21,92 +21,108 @@
   <div class="container">
     <div id="dashAlert" class="alert"></div>
 
-    <!-- Summary Cards -->
-    <div class="summary-cards">
-      <div class="summary-card">
-        <h3 id="totalAlumni">0</h3>
-        <p>Total Alumni</p>
+    <!-- Filters -->
+    <div style="background: var(--surface-color); padding: 1.5rem; border: 1px solid var(--surface-border); border-radius: var(--radius); margin-bottom: 2rem;">
+      <form id="analyticsFilterForm" style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 1rem; align-items: end;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" for="filterProgramme">Filter by Programme</label>
+          <select id="filterProgramme" class="form-control">
+            <option value="">All Programmes</option>
+            <option value="BSc Computer Science">BSc Computer Science</option>
+            <option value="BSc Software Engineering">BSc Software Engineering</option>
+            <option value="BSc Information Technology">BSc Information Technology</option>
+            <option value="BSc Data Science">BSc Data Science</option>
+            <option value="BSc Cybersecurity">BSc Cybersecurity</option>
+            <option value="BA Business Administration">BA Business Administration</option>
+            <option value="BA Marketing">BA Marketing</option>
+            <option value="BEng Electrical Engineering">BEng Electrical Engineering</option>
+            <option value="BEng Mechanical Engineering">BEng Mechanical Engineering</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label" for="filterYear">Graduation Year</label>
+          <select id="filterYear" class="form-control">
+            <option value="">All Years</option>
+          </select>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+          <button type="submit" class="btn btn-primary">Apply Filters</button>
+          <button type="button" id="resetFilters" class="btn btn-outline">Reset</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Summary Stats -->
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-bottom: 2.5rem;">
+      <div class="summary-card" style="padding: 1.5rem; background: var(--surface-color); border: 1px solid var(--surface-border); border-radius: var(--radius); text-align: center;">
+        <h3 id="statTotalAlumni" style="font-size: 2rem; margin-bottom: 0.25rem;">0</h3>
+        <p style="color: var(--text-secondary); font-size: 0.9rem;">Filtered Alumni</p>
       </div>
-      <div class="summary-card">
-        <h3 id="totalProfiles">0</h3>
-        <p>Profiles Created</p>
+      <div class="summary-card" style="padding: 1.5rem; background: var(--surface-color); border: 1px solid var(--surface-border); border-radius: var(--radius); text-align: center;">
+        <h3 id="statTotalBids" style="font-size: 2rem; margin-bottom: 0.25rem;">0</h3>
+        <p style="color: var(--text-secondary); font-size: 0.9rem;">Active Bids</p>
       </div>
-      <div class="summary-card">
-        <h3 id="totalBids">0</h3>
-        <p>Total Bids</p>
+      <div class="summary-card" style="padding: 1.5rem; background: var(--surface-color); border: 1px solid var(--surface-border); border-radius: var(--radius); text-align: center;">
+        <h3 id="statTotalFeatured" style="font-size: 2rem; margin-bottom: 0.25rem;">0</h3>
+        <p style="color: var(--text-secondary); font-size: 0.9rem;">Featured Appearances</p>
       </div>
-      <div class="summary-card">
-        <h3 id="totalFeatured">0</h3>
-        <p>Featured Slots</p>
+      <div class="summary-card" style="padding: 1.5rem; background: var(--surface-color); border: 1px solid var(--surface-border); border-radius: var(--radius); text-align: center;">
+        <h3 id="statProfiles" style="font-size: 2rem; margin-bottom: 0.25rem;">0</h3>
+        <p style="color: var(--text-secondary); font-size: 0.9rem;">Active Profiles</p>
       </div>
     </div>
 
-    <!-- Charts Row 1 -->
-    <div class="chart-row">
-      <div class="chart-container">
-        <div class="chart-header">
-          <h3>Qualification Distribution</h3>
-          <button class="btn btn-outline export-btn" data-type="qualifications">Export CSV</button>
+    <!-- Skills Gap Section -->
+    <div style="background: var(--surface-color); border: 1px solid var(--surface-border); border-radius: var(--radius); padding: 2rem; margin-bottom: 2.5rem;">
+      <h2 style="margin-bottom: 0.5rem;">Curriculum Skill Gaps</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 2rem;">Comparison of skills acquired independently by alumni vs. current university curriculum.</p>
+      
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start;">
+        <div style="height: 400px; position: relative;">
+          <canvas id="skillsGapChart"></canvas>
         </div>
-        <canvas id="qualChart"></canvas>
+        <div>
+          <h3 style="font-size: 1.1rem; margin-bottom: 1.5rem;">Insight Analysis</h3>
+          <div id="gapInsightsList" style="display: flex; flex-direction: column; gap: 1rem;">
+            <!-- Dynamic insights go here -->
+          </div>
+        </div>
       </div>
-      <div class="chart-container">
-        <div class="chart-header">
-          <h3>Registration Trends</h3>
-          <button class="btn btn-outline export-btn" data-type="registrations">Export CSV</button>
-        </div>
+    </div>
+
+    <!-- Multi-Chart Grid -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 3rem;">
+      <div class="chart-container" style="background: var(--surface-color); padding: 1.5rem; border: 1px solid var(--surface-border); border-radius: var(--radius);">
+        <h3 style="margin-bottom: 1.5rem;">Employment by Industry</h3>
+        <canvas id="industryChart"></canvas>
+      </div>
+      <div class="chart-container" style="background: var(--surface-color); padding: 1.5rem; border: 1px solid var(--surface-border); border-radius: var(--radius);">
+        <h3 style="margin-bottom: 1.5rem;">Common Job Titles</h3>
+        <canvas id="jobTitlesChart"></canvas>
+      </div>
+      <div class="chart-container" style="background: var(--surface-color); padding: 1.5rem; border: 1px solid var(--surface-border); border-radius: var(--radius);">
+        <h3 style="margin-bottom: 1.5rem;">Top 10 Employers</h3>
+        <canvas id="employersChart"></canvas>
+      </div>
+      <div class="chart-container" style="background: var(--surface-color); padding: 1.5rem; border: 1px solid var(--surface-border); border-radius: var(--radius);">
+        <h3 style="margin-bottom: 1.5rem;">Geographical Distribution</h3>
+        <canvas id="geoChart"></canvas>
+      </div>
+      <div class="chart-container" style="background: var(--surface-color); padding: 1.5rem; border: 1px solid var(--surface-border); border-radius: var(--radius);">
+        <h3 style="margin-bottom: 1.5rem;">Registration Trends</h3>
         <canvas id="regChart"></canvas>
       </div>
-    </div>
-
-    <!-- Charts Row 2 -->
-    <div class="chart-row">
-      <div class="chart-container">
-        <div class="chart-header">
-          <h3>Employment by Company</h3>
-          <button class="btn btn-outline export-btn" data-type="employment">Export CSV</button>
-        </div>
-        <canvas id="empChart"></canvas>
+      <div class="chart-container" style="background: var(--surface-color); padding: 1.5rem; border: 1px solid var(--surface-border); border-radius: var(--radius);">
+        <h3 style="margin-bottom: 1.5rem;">Employment Timeline</h3>
+        <canvas id="timelineChart"></canvas>
       </div>
-      <div class="chart-container">
-        <div class="chart-header">
-          <h3>Skills Gap Analysis</h3>
-          <button class="btn btn-outline export-btn" data-type="skills-gap">Export CSV</button>
-        </div>
-        <canvas id="skillsChart"></canvas>
+      <div class="chart-container" style="background: var(--surface-color); padding: 1.5rem; border: 1px solid var(--surface-border); border-radius: var(--radius);">
+        <h3 style="margin-bottom: 1.5rem;">Profile Completeness</h3>
+        <canvas id="profileCompChart"></canvas>
       </div>
-    </div>
-
-    <!-- Charts Row 3 -->
-    <div class="chart-row">
-      <div class="chart-container">
-        <div class="chart-header">
-          <h3>Profile Completeness</h3>
-        </div>
-        <canvas id="profileChart"></canvas>
-      </div>
-      <div class="chart-container">
-        <div class="chart-header">
-          <h3>Bidding Trends</h3>
-          <button class="btn btn-outline export-btn" data-type="bidding">Export CSV</button>
-        </div>
-        <canvas id="bidChart"></canvas>
-      </div>
-    </div>
-
-    <!-- Charts Row 4 -->
-    <div class="chart-row">
-      <div class="chart-container">
-        <div class="chart-header">
-          <h3>Top Featured Alumni</h3>
-        </div>
-        <canvas id="featuredChart"></canvas>
-      </div>
-      <div class="chart-container">
-        <div class="chart-header">
-          <h3>Monthly Active Users</h3>
-        </div>
-        <canvas id="mauChart"></canvas>
+      <div class="chart-container" style="background: var(--surface-color); padding: 1.5rem; border: 1px solid var(--surface-border); border-radius: var(--radius);">
+        <h3 style="margin-bottom: 1.5rem;">Qualification Types</h3>
+        <canvas id="qualChart"></canvas>
       </div>
     </div>
 
