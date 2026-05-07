@@ -204,7 +204,7 @@ document.addEventListener('DOMContentLoaded', () => {
       data: {
         labels: ['Complete (Bio + LinkedIn + Image)', 'Incomplete'],
         datasets: [{
-          data: [pc.withBio, pc.total - pc.withBio],
+          data: [pc.fullyComplete, pc.incomplete],
           backgroundColor: ['#198754', '#e9ecef']
         }]
       }

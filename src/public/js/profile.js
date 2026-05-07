@@ -224,7 +224,7 @@ document.addEventListener('DOMContentLoaded', () => {
           lastName: document.getElementById('lastName').value,
           biography: document.getElementById('bio').value,
           location: document.getElementById('location').value,
-          linkedin_url: document.getElementById('linkedinUrl').value
+          linkedinUrl: document.getElementById('linkedinUrl').value
         })
       });
       showAlert('Profile saved');

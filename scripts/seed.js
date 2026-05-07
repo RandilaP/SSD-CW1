@@ -2,73 +2,165 @@ const { pool } = require('../src/config/database');
 const bcrypt = require('bcryptjs');
 
 async function seed() {
-  console.log('Seeding database with 10 dummy alumni profiles...');
+  console.log('Wiping database and seeding with 30+ varied alumni profiles...');
 
-  const alumni = [
-    { email: 'john.doe@example.com', first: 'John', last: 'Doe', bio: 'Passionate software engineer with 5 years of experience.', degree: 'BSc Computer Science', year: 2018, company: 'Google', role: 'Senior Software Engineer', industry: 'Technology', location: 'London, UK', skills: 'Docker, Kubernetes, AWS' },
-    { email: 'jane.smith@example.com', first: 'Jane', last: 'Smith', bio: 'Data scientist specializing in machine learning and AI.', degree: 'BSc Data Science', year: 2019, company: 'Meta', role: 'Machine Learning Engineer', industry: 'Technology', location: 'New York, USA', skills: 'Python, SQL, Tableau, AWS' },
-    { email: 'robert.brown@example.com', first: 'Robert', last: 'Brown', bio: 'Cybersecurity expert focused on network defense.', degree: 'BSc Cybersecurity', year: 2017, company: 'Cisco', role: 'Security Architect', industry: 'Telecommunications', location: 'London, UK', skills: 'Azure, Docker, Cybersecurity' },
-    { email: 'emily.white@example.com', first: 'Emily', last: 'White', bio: 'Full-stack developer loving React and Node.js.', degree: 'BSc Software Engineering', year: 2020, company: 'Amazon', role: 'Full Stack Developer', industry: 'Retail & E-commerce', location: 'San Francisco, USA', skills: 'Agile, Scrum, Node.js' },
-    { email: 'michael.green@example.com', first: 'Michael', last: 'Green', bio: 'Fintech enthusiast and blockchain developer.', degree: 'BA Business Administration', year: 2016, company: 'Goldman Sachs', role: 'Data Analyst', industry: 'Finance & Banking', location: 'London, UK', skills: 'Python, SQL, Tableau' },
-    { email: 'sarah.lee@example.com', first: 'Sarah', last: 'Lee', bio: 'Product manager with a background in UI/UX design.', degree: 'BA Marketing', year: 2021, company: 'Apple', role: 'Product Manager', industry: 'Technology', location: 'Cupertino, USA', skills: 'Agile, Project Management' },
-    { email: 'david.wilson@example.com', first: 'David', last: 'Wilson', bio: 'Mechanical engineer working on renewable energy.', degree: 'BEng Mechanical Engineering', year: 2015, company: 'Tesla', role: 'Senior Design Engineer', industry: 'Energy & Utilities', location: 'Berlin, Germany', skills: 'AutoCAD, Project Management' },
-    { email: 'lisa.taylor@example.com', first: 'Lisa', last: 'Taylor', bio: 'Cloud architect helping businesses migrate to AWS.', degree: 'BSc Information Technology', year: 2019, company: 'Microsoft', role: 'Cloud Solution Architect', industry: 'Consulting', location: 'London, UK', skills: 'AWS, Azure, GCP' },
-    { email: 'james.anderson@example.com', first: 'James', last: 'Anderson', bio: 'Electrical engineer specialized in robotics.', degree: 'BEng Electrical Engineering', year: 2018, company: 'Siemens', role: 'Robotics Engineer', industry: 'Manufacturing', location: 'Munich, Germany', skills: 'Python, ROS, Docker' },
-    { email: 'karen.martinez@example.com', first: 'Karen', last: 'Martinez', bio: 'Digital marketer focused on SEO and growth.', degree: 'BA Marketing', year: 2017, company: 'Netflix', role: 'Growth Marketing Lead', industry: 'Media & Entertainment', location: 'Los Angeles, USA', skills: 'Data Analytics, Python' }
+  const tables = [
+    'login_events',
+    'sessions',
+    'email_notifications',
+    'email_verification_tokens',
+    'password_reset_tokens',
+    'bids',
+    'featured_slots',
+    'event_participations',
+    'sponsorship_endorsements',
+    'employment_history',
+    'certifications',
+    'licences',
+    'short_courses',
+    'degrees',
+    'alumni_profiles',
+    'users'
+  ];
+
+  const firstNames = ['James', 'Mary', 'Robert', 'Patricia', 'John', 'Jennifer', 'Michael', 'Linda', 'William', 'Elizabeth', 'David', 'Barbara', 'Richard', 'Susan', 'Joseph', 'Jessica', 'Thomas', 'Sarah', 'Charles', 'Karen', 'Christopher', 'Nancy', 'Daniel', 'Lisa', 'Matthew', 'Betty', 'Anthony', 'Margaret', 'Mark', 'Sandra', 'Steven', 'Ashley', 'Paul', 'Kimberly', 'Andrew', 'Emily'];
+  const lastNames = ['Smith', 'Johnson', 'Williams', 'Brown', 'Jones', 'Garcia', 'Miller', 'Davis', 'Rodriguez', 'Martinez', 'Hernandez', 'Lopez', 'Gonzales', 'Wilson', 'Anderson', 'Thomas', 'Taylor', 'Moore', 'Jackson', 'Martin', 'Lee', 'Perez', 'Thompson', 'White', 'Harris', 'Sanchez', 'Clark', 'Ramirez', 'Lewis', 'Robinson', 'Walker', 'Young', 'Allen', 'King', 'Wright', 'Scott'];
+  
+  const bios = [
+    'Experienced professional focusing on innovative solutions.',
+    'Passionate about building scalable systems and mentorship.',
+    'Specialist in data-driven decision making and strategy.',
+    'Enthusiast of modern technologies and agile methodologies.',
+    'Dedicated to lifelong learning and professional growth.',
+    'Creative problem solver with a background in engineering.',
+    'Marketing expert with a love for analytics and branding.',
+    'Cybersecurity advocate protecting digital assets globally.',
+    'Software developer with a passion for open source.',
+    'Cloud architect building the future of infrastructure.'
+  ];
+
+  const degrees = [
+    'BSc Computer Science', 'BSc Software Engineering', 'BSc Information Technology',
+    'BSc Data Science', 'BSc Cybersecurity', 'BA Business Administration',
+    'BA Marketing', 'BEng Electrical Engineering', 'BEng Mechanical Engineering',
+    'MSc Computer Science', 'MSc Data Science', 'MSc Cybersecurity',
+    'MSc Software Engineering', 'MBA'
+  ];
+
+  const companies = [
+    'Google', 'Meta', 'Microsoft', 'Amazon', 'Apple', 'Netflix', 'Tesla',
+    'Goldman Sachs', 'J.P. Morgan', 'Pfizer', 'Johnson & Johnson', 'Nike',
+    'Adobe', 'Salesforce', 'Uber', 'Airbnb', 'Spotify', 'IBM', 'Oracle',
+    'Cisco', 'Intel', 'Samsung', 'Siemens', 'General Electric', 'Boeing'
+  ];
+
+  const roles = [
+    'Software Engineer', 'Data Scientist', 'Product Manager', 'Systems Analyst',
+    'Security Engineer', 'Frontend Developer', 'Backend Developer', 'UX Designer',
+    'Marketing Manager', 'Business Analyst', 'Project Manager', 'DevOps Engineer',
+    'Cloud Architect', 'Mechanical Engineer', 'Electrical Engineer'
+  ];
+
+  const industries = [
+    'Technology', 'Finance & Banking', 'Healthcare', 'Education', 'Manufacturing',
+    'Retail & E-commerce', 'Consulting', 'Telecommunications', 'Media & Entertainment',
+    'Government & Public Sector', 'Energy & Utilities', 'Construction & Real Estate',
+    'Transportation & Logistics', 'Nonprofit & NGO', 'Other'
+  ];
+
+  const locations = [
+    'London, UK', 'Manchester, UK', 'Birmingham, UK', 'New York, USA',
+    'San Francisco, USA', 'Austin, USA', 'Berlin, Germany', 'Munich, Germany',
+    'Paris, France', 'Toronto, Canada', 'Sydney, Australia', 'Singapore',
+    'Tokyo, Japan', 'Dublin, Ireland', 'Amsterdam, Netherlands'
+  ];
+
+  const skillsList = [
+    'JavaScript', 'Python', 'Java', 'C++', 'SQL', 'React', 'Node.js',
+    'Docker', 'Kubernetes', 'AWS', 'Azure', 'GCP', 'Project Management',
+    'Agile', 'Scrum', 'Data Analysis', 'Machine Learning', 'Cybersecurity',
+    'Networking', 'Public Speaking', 'UI/UX Design', 'SEO', 'Cloud Computing'
   ];
 
   const passwordHash = await bcrypt.hash('password123', 10);
 
   try {
-    for (const a of alumni) {
-      // Check if user exists
-      const [existing] = await pool.query('SELECT id FROM users WHERE email = ?', [a.email]);
-      let userId;
+    // 1. Wipe database
+    console.log('Cleaning up existing data...');
+    await pool.query('SET FOREIGN_KEY_CHECKS = 0');
+    for (const table of tables) {
+      await pool.query(`TRUNCATE TABLE ${table}`);
+    }
+    await pool.query('SET FOREIGN_KEY_CHECKS = 1');
 
-      if (existing.length === 0) {
-        // 1. Create User
-        const [userResult] = await pool.query(
-          'INSERT INTO users (email, password_hash, role) VALUES (?, ?, ?)',
-          [a.email, passwordHash, 'alumnus']
-        );
-        userId = userResult.insertId;
-      } else {
-        userId = existing[0].id;
-      }
+    // 2. Add Admin
+    await pool.query(
+      'INSERT INTO users (email, password_hash, role, email_verified) VALUES (?, ?, ?, ?)',
+      ['admin@eastminster.ac.uk', passwordHash, 'admin', 1]
+    );
 
-      // 2. Create/Update Profile
+    // 3. Seed 35 Alumni
+    console.log('Seeding alumni...');
+    for (let i = 0; i < 35; i++) {
+      const first = firstNames[Math.floor(Math.random() * firstNames.length)];
+      const last = lastNames[Math.floor(Math.random() * lastNames.length)];
+      const email = `${first.toLowerCase()}.${last.toLowerCase()}${i}@eastminster.ac.uk`;
+      const degree = degrees[Math.floor(Math.random() * degrees.length)];
+      const year = 2010 + Math.floor(Math.random() * 15);
+      const company = companies[Math.floor(Math.random() * companies.length)];
+      const role = roles[Math.floor(Math.random() * roles.length)];
+      const industry = industries[Math.floor(Math.random() * industries.length)];
+      const location = locations[Math.floor(Math.random() * locations.length)];
+      const bio = bios[Math.floor(Math.random() * bios.length)];
+      
+      // Select 3 random skills
+      const shufSkills = [...skillsList].sort(() => 0.5 - Math.random());
+      const selectedSkills = shufSkills.slice(0, 3).join(', ');
+
+      // A. Create User
+      const [uRes] = await pool.query(
+        'INSERT INTO users (email, password_hash, role, email_verified) VALUES (?, ?, ?, ?)',
+        [email, passwordHash, 'alumnus', 1]
+      );
+      const userId = uRes.insertId;
+
+      // B. Create Profile
       await pool.query(
-        `INSERT INTO alumni_profiles (user_id, first_name, last_name, biography, location) 
-         VALUES (?, ?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE first_name = VALUES(first_name), last_name = VALUES(last_name), biography = VALUES(biography), location = VALUES(location)`,
-        [userId, a.first, a.last, a.bio, a.location]
+        'INSERT INTO alumni_profiles (user_id, first_name, last_name, biography, location, appearance_count) VALUES (?, ?, ?, ?, ?, ?)',
+        [userId, first, last, bio, location, Math.floor(Math.random() * 5)]
       );
 
-      // 3. Add Degree
+      // C. Add Degree
       await pool.query(
         'INSERT INTO degrees (user_id, title, source_url, completion_date) VALUES (?, ?, ?, ?)',
-        [userId, a.degree, 'https://example.com/cert.pdf', `${a.year}-06-01`]
+        [userId, degree, 'https://verify.uni.ac.uk/cert/' + userId, `${year}-06-15`]
       );
 
-      // 4. Add Employment
+      // D. Add Employment
       await pool.query(
         'INSERT INTO employment_history (user_id, company_name, role_title, industry, start_date) VALUES (?, ?, ?, ?, ?)',
-        [userId, a.company, a.role, a.industry, '2022-01-01']
+        [userId, company, role, industry, `${year + 1}-01-10`]
       );
 
-      // 5. Add Certification with specific skills to trigger gap detection
-      if (a.skills) {
-        await pool.query(
-          'INSERT INTO certifications (user_id, title, skills, source_url, completion_date) VALUES (?, ?, ?, ?, ?)',
-          [userId, 'Independent Certification', a.skills, 'https://example.com/cert.pdf', '2023-01-01']
-        );
+      // E. Add Certification
+      await pool.query(
+        'INSERT INTO certifications (user_id, title, skills, source_url, completion_date) VALUES (?, ?, ?, ?, ?)',
+        [userId, 'Professional Certification in ' + shufSkills[0], selectedSkills, 'https://creds.example.com/' + userId, `${year + 2}-11-20`]
+      );
+
+      // F. Add some login events
+      const loginCount = Math.floor(Math.random() * 20) + 1;
+      for (let l = 0; l < loginCount; l++) {
+        await pool.query('INSERT INTO login_events (user_id, logged_in_at) VALUES (?, NOW() - INTERVAL ? DAY)', [userId, Math.floor(Math.random() * 30)]);
       }
+      // Update appearance_count to match loginCount as per user preference
+      await pool.query('UPDATE alumni_profiles SET appearance_count = ? WHERE user_id = ?', [loginCount, userId]);
     }
 
-    console.log('Successfully seeded 10 alumni profiles.');
+    console.log('Successfully seeded 35 varied alumni profiles and 1 admin.');
     process.exit(0);
   } catch (error) {
-    console.error('Seeding failed:', error.message);
+    console.error('Seeding failed:', error);
     process.exit(1);
   }
 }

@@ -42,10 +42,10 @@ async function getQualificationDistribution(filters = {}) {
   const { sql, params } = buildFilterSql(filters, 'u', 'd');
   
   const [degrees, certifications, licences, shortCourses] = await Promise.all([
-    query(`SELECT COUNT(*) AS count FROM degrees d WHERE 1=1 ${sql}`, params),
-    query(`SELECT COUNT(*) AS count FROM certifications c JOIN degrees d ON c.user_id = d.user_id WHERE 1=1 ${sql}`, params),
-    query(`SELECT COUNT(*) AS count FROM licences l JOIN degrees d ON l.user_id = d.user_id WHERE 1=1 ${sql}`, params),
-    query(`SELECT COUNT(*) AS count FROM short_courses sc JOIN degrees d ON sc.user_id = d.user_id WHERE 1=1 ${sql}`, params)
+    query(`SELECT COUNT(*) AS count FROM degrees d JOIN users u ON d.user_id = u.id WHERE 1=1 ${sql}`, params),
+    query(`SELECT COUNT(*) AS count FROM certifications c LEFT JOIN degrees d ON c.user_id = d.user_id WHERE 1=1 ${sql}`, params),
+    query(`SELECT COUNT(*) AS count FROM licences l LEFT JOIN degrees d ON l.user_id = d.user_id WHERE 1=1 ${sql}`, params),
+    query(`SELECT COUNT(*) AS count FROM short_courses sc LEFT JOIN degrees d ON sc.user_id = d.user_id WHERE 1=1 ${sql}`, params)
   ]);
 
   return {
@@ -76,7 +76,7 @@ async function getEmploymentBySector(filters = {}) {
   return query(
     `SELECT eh.industry, COUNT(*) AS count
      FROM employment_history eh
-     JOIN degrees d ON eh.user_id = d.user_id
+     LEFT JOIN degrees d ON eh.user_id = d.user_id
      WHERE 1=1 ${sql}
      GROUP BY eh.industry
      ORDER BY count DESC`,
@@ -90,7 +90,7 @@ async function getCommonJobTitles(filters = {}) {
   return query(
     `SELECT eh.role_title, COUNT(*) AS count
      FROM employment_history eh
-     JOIN degrees d ON eh.user_id = d.user_id
+     LEFT JOIN degrees d ON eh.user_id = d.user_id
      WHERE 1=1 ${sql}
      GROUP BY eh.role_title
      ORDER BY count DESC
@@ -105,7 +105,7 @@ async function getTopEmployers(filters = {}) {
   return query(
     `SELECT eh.company_name, COUNT(*) AS count
      FROM employment_history eh
-     JOIN degrees d ON eh.user_id = d.user_id
+     LEFT JOIN degrees d ON eh.user_id = d.user_id
      WHERE 1=1 ${sql}
      GROUP BY eh.company_name
      ORDER BY count DESC
@@ -198,22 +198,24 @@ async function getProfileCompleteness(filters = {}) {
        COUNT(*) AS total,
        SUM(CASE WHEN ap.biography IS NOT NULL AND ap.biography != '' THEN 1 ELSE 0 END) AS withBio,
        SUM(CASE WHEN ap.linkedin_url IS NOT NULL AND ap.linkedin_url != '' THEN 1 ELSE 0 END) AS withLinkedin,
-       SUM(CASE WHEN ap.profile_image_url IS NOT NULL AND ap.profile_image_url != '' THEN 1 ELSE 0 END) AS withImage
+       SUM(CASE WHEN ap.profile_image_url IS NOT NULL AND ap.profile_image_url != '' THEN 1 ELSE 0 END) AS withImage,
+       SUM(CASE WHEN (ap.biography IS NOT NULL AND ap.biography != '') 
+                 AND (ap.linkedin_url IS NOT NULL AND ap.linkedin_url != '') 
+                 AND (ap.profile_image_url IS NOT NULL AND ap.profile_image_url != '') THEN 1 ELSE 0 END) AS fullyComplete
      FROM alumni_profiles ap
-     JOIN degrees d ON ap.user_id = d.user_id
+     LEFT JOIN degrees d ON ap.user_id = d.user_id
      WHERE 1=1 ${sql}`,
     params
   );
 
-  const r = rows[0] || { total: 0, withBio: 0, withLinkedin: 0, withImage: 0 };
+  const r = rows[0] || { total: 0, withBio: 0, withLinkedin: 0, withImage: 0, fullyComplete: 0 };
   return {
     total: r.total,
     withBio: r.withBio,
     withLinkedin: r.withLinkedin,
     withImage: r.withImage,
-    withoutBio: r.total - r.withBio,
-    withoutLinkedin: r.total - r.withLinkedin,
-    withoutImage: r.total - r.withImage
+    fullyComplete: r.fullyComplete,
+    incomplete: r.total - r.fullyComplete
   };
 }
 
